@@ -12,7 +12,7 @@ export class PdfReader {
   #bounds = new Map();
 
   async open(file) {
-    const data = await file.arrayBuffer();
+    const data = file instanceof ArrayBuffer ? file : await file.arrayBuffer();
     if (this.#closed) throw new DOMException('Closed', 'AbortError');
     this.#loading = getDocument({
       data,
@@ -33,14 +33,32 @@ export class PdfReader {
     await this.#render.promise;
   }
 
-  async #measure(page, size) {
+  async #preview(page, size) {
     const preview = document.createElement('canvas');
     const viewport = page.getViewport({ scale: 480 / Math.max(size.width, size.height) });
     preview.width = Math.max(1, Math.ceil(viewport.width));
     preview.height = Math.max(1, Math.ceil(viewport.height));
     await this.#draw(page, preview, viewport);
+    return preview;
+  }
+
+  async #measure(page, size) {
+    const preview = await this.#preview(page, size);
     const pixels = preview.getContext('2d').getImageData(0, 0, preview.width, preview.height);
     return contentBounds(pixels);
+  }
+
+  async thumbnail() {
+    const page = await this.#document.getPage(1);
+    try {
+      const size = page.getViewport({ scale: 1 });
+      const canvas = await this.#preview(page, size);
+      return await new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Thumbnail failed')), 'image/jpeg', .85);
+      });
+    } finally {
+      page.cleanup();
+    }
   }
 
   async renderPage(pageId, container, { zoom = 1, crop = true } = {}) {

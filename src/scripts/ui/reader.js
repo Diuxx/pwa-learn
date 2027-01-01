@@ -1,7 +1,7 @@
 import { anchoredOffset, maxZoom, minZoom, pinchZoom, stepZoom } from '../core/page-zoom.js';
+import { recordPage } from '../core/library-store.js';
 
 const byId = id => document.getElementById(id);
-const input = byId('file');
 const paper = byId('paper');
 const viewer = byId('reader');
 let session;
@@ -29,10 +29,10 @@ async function closeDocument(message = '') {
   session = null;
   viewer.hidden = true;
   byId('home').hidden = false;
-  byId('error').textContent = message;
+
   byId('title').textContent = '';
   paper.replaceChildren();
-  input.focus();
+  if (previous) previous.onClose(message || previous.warning);
   await previous?.reader.close();
 }
 
@@ -60,6 +60,13 @@ async function refresh(keepPosition = false) {
     if (session !== active) return;
     paper.scrollTop = progress * paper.scrollHeight;
     paper.scrollLeft = keepPosition ? center * paper.scrollWidth - paper.clientWidth / 2 : 0;
+    const pageId = active.pages[active.index];
+    if (active.savedPage !== pageId) {
+      active.savedPage = pageId;
+      recordPage(active.book.id, pageId).catch(() => {
+        active.warning = 'Impossible d’enregistrer la progression.';
+      });
+    }
     active.busy = false;
     showControls();
     if (active.width !== paper.clientWidth) await refresh(true);
@@ -68,23 +75,11 @@ async function refresh(keepPosition = false) {
   }
 }
 
-input.addEventListener('change', async () => {
-  const file = input.files[0];
-  if (!file) return;
-  input.value = '';
-  byId('error').textContent = '';
-  input.disabled = true;
-  try {
-    const { PdfReader } = await import('../services/pdf-reader.js');
-    session = { reader: new PdfReader(), pages: [], index: 0, crop: true, zoom: minZoom, busy: true };
-  } catch {
-    byId('error').textContent = 'Liseuse indisponible. Rechargez Learn avec une connexion.';
-    return;
-  } finally {
-    input.disabled = false;
-  }
+export async function openBook(book, file, onClose) {
+  const { PdfReader } = await import('../services/pdf-reader.js');
+  session = { reader: new PdfReader(), pages: [], index: 0, crop: true, zoom: minZoom, busy: true, book, onClose };
   const active = session;
-  byId('title').textContent = file.name;
+  byId('title').textContent = book.title;
   byId('home').hidden = true;
   viewer.hidden = false;
   byId('close').focus();
@@ -93,12 +88,13 @@ input.addEventListener('change', async () => {
     const { pageIds } = await active.reader.open(file);
     if (session !== active) return;
     active.pages = pageIds;
+    active.index = Math.max(0, pageIds.indexOf(book.lastPageId));
     active.busy = false;
     await refresh();
   } catch (error) {
     await fail(error, active);
   }
-});
+}
 
 function turn(step) {
   if (!session || session.busy || session.pinch || !session.pages[session.index + step]) return;

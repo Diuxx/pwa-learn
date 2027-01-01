@@ -1,18 +1,7 @@
 ---
 layout: layouts/base.njk
 ---
-<section id="home">
-  <img src="./assets/brand/learn.svg" width="72" height="72" alt="">
-  <h1>{{ site.name }}</h1>
-  <p>Choisissez un PDF sur votre appareil.</p>
-  <label class="picker">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-    Ouvrir un PDF
-    <input id="file" type="file" accept=".pdf,application/pdf" aria-label="Ouvrir un PDF">
-  </label>
-  <small>Lecture locale · Aucun fichier enregistré dans Learn</small>
-  <p id="error" role="alert"></p>
-</section>
+{% include "components/library.njk" %}
 <section id="reader" aria-label="Lecture PDF" hidden>
   <header>
     <button id="close" aria-label="Fermer le PDF">
@@ -36,4 +25,4 @@ layout: layouts/base.njk
     <button id="plus" aria-label="Agrandir">+</button>
   </nav>
 </section>
-<script type="module" src="./scripts/ui/reader.js"></script>
+<script type="module" src="./scripts/ui/library.js"></script>

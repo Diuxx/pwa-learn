@@ -16,7 +16,7 @@ if Eleventy is missing. To change the port, update the dev command and launchers
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Check page layout, crop bounds, manifest icons and worker release hashing |
+| `npm test` | Check library rules, page layout, crop bounds, manifest icons and worker release hashing |
 | `npm run build` | Build static files in `dist/` |
 | `npm run check` | Run tests then build |
 | `npm run sync:design-system` | Copy the sibling checkout at `../nicolabz-design-system/src/` into the tracked snapshot |
@@ -24,12 +24,19 @@ if Eleventy is missing. To change the port, update the dev command and launchers
 Review the snapshot diff after synchronization. No sibling repository is required
 for a normal build. Keep personal PDFs and backups outside the checkout.
 
-## PDF reading session
+## PDF library and reading
 
-Choose **Ouvrir un PDF**. The browser reads the selected file into memory.
-No file is uploaded or stored by the application. Close with the top-left
-arrow or Escape. Selecting the same file starts again on page one. Encrypted
-files that require a password and unreadable documents show an error.
+Choose **+** or **Importer un PDF**. Learn saves a local copy with a first-page
+thumbnail and detects duplicates by content even after a rename. Invalid files,
+password-protected PDFs and storage failures show a message. The library footer
+shows PDF size and the browser's estimate of site usage when available.
+The browser may decline persistent storage. Keep the originals separately.
+
+Tap a cover to resume reading. Close with the top-left arrow or Escape.
+Use the magnifier to search titles and the sort menu to reorder **Mes livres**.
+Long-press a cover, right-click or use Shift+F10 to hide or delete a book.
+**Cachés** restores hidden books. Confirming deletion removes the local PDF
+and cover and resets reading history on reimport. The original is unchanged.
 
 - Turn pages with the arrows, left/right keys or a horizontal swipe.
 - Pinch on the PDF to zoom from 100% to 300% around your fingers. The bars
@@ -55,7 +62,9 @@ The dev server skips worker registration. Serve the production output over
 localhost or HTTPS. For example, with Python installed, run
 `python -m http.server 8082 --bind 127.0.0.1 --directory dist` after building.
 Open [127.0.0.1:8082](http://127.0.0.1:8082), wait for the offline status,
-then disable networking and reload. Reopen a local PDF to check the reader and worker without network access.
+import a PDF, turn a page and close the browser completely. Disable networking,
+reopen the same URL in the same profile and check the thumbnail and saved page
+without selecting the file again.
 If installation fails, check the network log for missing public assets. Use a
 separate port from development to avoid an old worker controlling the dev site.
 
