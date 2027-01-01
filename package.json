@@ -1,0 +1,24 @@
+{
+  "name": "learn-eleventy-webawesome",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync:design-system": "node scripts/sync-design-system.js",
+    "dev": "eleventy --serve --port=8081",
+    "build": "eleventy",
+    "test": "node --test scripts/*.test.js",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.0",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "@awesome.me/webawesome": "3.14.0",
+    "@fortawesome/fontawesome-free": "7.3.0"
+  }
+}
