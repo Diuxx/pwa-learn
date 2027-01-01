@@ -4,8 +4,9 @@ Learn is a mobile-first PDF reader. Open a file from your device, turn pages,
 zoom and trim white margins. After the first successful production load the
 reader can open local documents offline.
 
-Your PDF stays on the device. Closing it clears the reading session. The
-library, saved progress and annotations are outside this first milestone.
+The library keeps imported PDFs, first-page thumbnails and reading progress
+in IndexedDB on this device. Keep your originals. Clearing browser data removes
+the local library. Annotations and synchronization are future work.
 
 ## Quick start
 

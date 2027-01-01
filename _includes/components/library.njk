@@ -1,0 +1,63 @@
+<section id="home">
+  <h1 class="sr-only">Learn</h1>
+  <div id="library">
+    <section id="welcome" hidden>
+      <img src="./assets/brand/learn.svg" width="72" height="72" alt="">
+      <h2>Votre bibliothèque</h2>
+      <p>Ajoutez un PDF pour commencer à lire sur cet appareil.</p>
+      <button class="primary" id="firstBook">Importer un PDF</button>
+    </section>
+    <section id="recent" hidden>
+      <div class="section-title"><h2>Dernières lectures</h2>{% include "components/arrows.njk" %}</div>
+      <div class="rail"></div>
+    </section>
+    <section id="added" hidden>
+      <div class="section-title"><h2>Derniers ajouts</h2>{% include "components/arrows.njk" %}</div>
+      <div class="rail"></div>
+    </section>
+    <section id="all" hidden>
+      <div class="section-title">
+        <h2>Mes livres</h2>
+        <button id="hiddenBooks" hidden></button>
+        <label id="sorting">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h11M4 12h8M4 18h5M19 5v14m-3-3 3 3 3-3"/></svg>
+          <span>A – Z</span>
+          <select id="sort" aria-label="Trier mes livres">
+            <option value="lastOpenedAt">Dernières lectures</option>
+            <option value="addedAt">Date d’ajout</option>
+            <option value="title" selected>Ordre alphabétique</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid"></div>
+      <p id="hint">Appui long ou clic droit sur un livre pour voir ses options.</p>
+    </section>
+    <small id="storage"></small>
+  </div>
+  <section id="notes" hidden>
+    <h2>Mes notes</h2>
+    <p>La prise de notes sera disponible dans une prochaine version.</p>
+  </section>
+  <section id="lookup" hidden>
+    <div class="search-bar">
+      <button id="back" aria-label="Retour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <input type="search" id="search" aria-label="Rechercher un livre" placeholder="Rechercher un livre…">
+    </div>
+    <h2 id="matches" aria-live="polite"></h2>
+    <div class="grid"></div>
+  </section>
+  <nav class="tabs" aria-label="Navigation principale">
+    <button id="booksTab" aria-current="page"><img src="./assets/brand/learn.svg" alt="" width="28" height="28">Livres</button>
+    <button id="notesTab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Notes</button>
+    <button id="find" aria-label="Rechercher"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg></button>
+    <button id="add" class="primary" aria-label="Importer un livre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </nav>
+  <input id="file" type="file" accept=".pdf,application/pdf" hidden>
+  <p id="error" role="status"></p>
+  <dialog id="options" aria-labelledby="bookName">
+    <h2 id="bookName"></h2>
+    <p id="details"></p>
+    <div id="actions"></div>
+    <form method="dialog"><button>Annuler</button></form>
+  </dialog>
+</section>

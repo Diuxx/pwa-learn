@@ -1,9 +1,17 @@
 # Learn handoff
 
-P0 provides a local PDF reading session. There is no library, persistence,
-authentication, synchronization or document upload.
+P2 adds a local PDF library. There is no authentication or synchronization.
 
-- `src/scripts/ui/reader.js` handles file selection, navigation, zoom and resize.
+- `src/scripts/ui/library.js` controls the home screen, search, import and book actions.
+  Notes is a placeholder until the annotation phase.
+- `src/scripts/services/import-pdf.js` checks the signature, hashes the original
+  bytes and renders the first page before saving. The unique active hash also
+  guards against simultaneous imports from different tabs.
+- `src/scripts/core/library-store.js` owns IndexedDB version 1. Keep schema
+  upgrades in its migration function. PDF and cover blobs are separate from
+  metadata and committed together. Deletion frees both blobs and the active
+  hash, leaving a timestamped record. Reimport starts a new reading history.
+- `src/scripts/ui/reader.js` handles saved page IDs, navigation, zoom and resize.
   `src/scripts/services/pdf-reader.js` owns the PDF.js worker and page lifecycle.
   `src/scripts/core/page-layout.js` computes crop bounds and canvas dimensions.
 - `scripts/build-pdf.js` stages browser modules and supporting files from
@@ -17,6 +25,5 @@ authentication, synchronization or document upload.
 - `ops/` tests and builds from a server clone, then switches the Nginx site
   to a versioned release. No Node process runs in production.
 
-Before proceeding to the library, confirm ten consecutive pages are comfortable
-on the target phone. See [PROJECT.md](PROJECT.md) for boundaries and
-[USAGE.md](USAGE.md) for commands and the device checklist.
+Check offline reopening and reading comfort on the target phone.
+See [PROJECT.md](PROJECT.md) for boundaries and [USAGE.md](USAGE.md) for commands.
