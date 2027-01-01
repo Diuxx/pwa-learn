@@ -1,7 +1,9 @@
-const VERSION = 1;
+import { annotationChange } from './annotations.js';
+
+const VERSION = 2;
 let connection;
 
-function migrate(db, previous) {
+function migrate(db, previous, tx) {
   if (previous < 1) {
     const books = db.createObjectStore('books', { keyPath: 'id' });
     // Tombstones retain their hash but release the unique slot for a new import.
@@ -11,13 +13,16 @@ function migrate(db, previous) {
     const entries = db.createObjectStore('entries', { keyPath: 'id' });
     entries.createIndex('bookId', 'bookId');
   }
+  if (previous < 2) {
+    tx.objectStore('entries').createIndex('page', ['bookId', 'pageId']);
+  }
 }
 
 function database() {
   if (connection) return connection;
   connection = new Promise((resolve, reject) => {
     const request = indexedDB.open('learn', VERSION);
-    request.onupgradeneeded = event => migrate(request.result, event.oldVersion);
+    request.onupgradeneeded = event => migrate(request.result, event.oldVersion, request.transaction);
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new DOMException('Close other tabs', 'VersionError'));
     request.onsuccess = () => {
@@ -43,7 +48,10 @@ async function transaction(names, mode, run) {
     const stores = Object.fromEntries(names.map(name => [name, tx.objectStore(name)]));
     tx.onabort = () => reject(tx.error ?? new DOMException('Transaction aborted', 'AbortError'));
     try {
-      const request = run(stores);
+      const request = run(stores, error => {
+        tx.abort();
+        reject(error);
+      });
       tx.oncomplete = () => resolve(request?.result);
     } catch (error) {
       tx.abort();
@@ -113,6 +121,31 @@ export function deleteBook(id) {
       if (!cursor) return;
       cursor.update({ ...cursor.value, deletedAt: book.deletedAt, updatedAt: book.updatedAt });
       cursor.continue();
+    };
+  });
+}
+
+function pageQuery(entries, page) {
+  return entries.index('page').getAll([page.bookId, page.pageId]);
+}
+
+export async function pageEntries(page) {
+  const rows = await transaction(['entries'], 'readonly', ({ entries }) => pageQuery(entries, page));
+  return rows.filter(row => !row.deletedAt).sort((a, b) => a.createdAt - b.createdAt);
+}
+
+// Serialize the read and write across tabs, including bookmark toggles and book deletion.
+export function changeEntry(page, action) {
+  return transaction(['books', 'entries'], 'readwrite', ({ books, entries }, abort) => {
+    const book = books.get(page.bookId);
+    const rows = pageQuery(entries, page);
+    rows.onsuccess = () => {
+      if (!book.result || book.result.deletedAt) return abort(new DOMException('Missing book', 'NotFoundError'));
+      try {
+        entries.put(annotationChange(page, rows.result, action));
+      } catch (error) {
+        abort(error);
+      }
     };
   });
 }

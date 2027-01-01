@@ -1,3 +1,4 @@
+import { forgetDrafts } from './annotations.js';
 import { selectBooks, storageMessage } from '../core/library.js';
 import { deleteBook, listBooks, readCover, readFile, setHidden } from '../core/library-store.js';
 import { importPdf } from '../services/import-pdf.js';
@@ -276,8 +277,11 @@ function options(book) {
   panel(book.title, `${book.pageCount} pages · ${bytes(book.size)}`);
   action('Cacher', () => change(() => setHidden(book.id, true)));
   action('Supprimer', () => {
-    panel('Supprimer ce livre ?', `« ${book.title} » et sa progression seront retirés de Learn. Le PDF d’origine restera sur votre appareil.`);
-    action('Confirmer la suppression', () => change(() => deleteBook(book.id)), true);
+    panel('Supprimer ce livre ?', `« ${book.title} », sa progression et ses annotations seront retirés de Learn. Le PDF d’origine restera sur votre appareil.`);
+    action('Confirmer la suppression', () => change(async () => {
+      await deleteBook(book.id);
+      forgetDrafts(book.id);
+    }), true);
     dialog.querySelector('form button').focus();
   }, true);
   dialog.showModal();

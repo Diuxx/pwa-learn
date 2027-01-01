@@ -10,6 +10,9 @@ layout: layouts/base.njk
     <strong id="title"></strong>
     <button id="fill" aria-pressed="false" title="Étirer la page pour remplir la zone de lecture">Remplir</button>
     <button id="crop" aria-pressed="true" title="Recadrer les marges">Recadrer</button>
+    <button id="bookmark" aria-label="Marquer cette page" aria-pressed="false" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+    </button>
   </header>
   <div id="paper" tabindex="0" aria-label="Page du document"></div>
   <span id="status" role="status"></span>
@@ -24,6 +27,11 @@ layout: layouts/base.njk
     <button id="minus" aria-label="Réduire">−</button>
     <button id="fit" aria-label="Revenir à 100 %">100 %</button>
     <button id="plus" aria-label="Agrandir">+</button>
+    <button id="pageNotes" aria-label="Notes de la page" aria-haspopup="dialog" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>
+      <span hidden></span>
+    </button>
   </nav>
+  {% include "components/annotations.njk" %}
 </section>
 <script type="module" src="./scripts/ui/library.js"></script>
