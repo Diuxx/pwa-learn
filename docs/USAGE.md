@@ -2,7 +2,7 @@
 
 ## Development
 
-Run commands from the repository root with Node.js 20+ and npm. Node 24 was
+Run commands from the repository root with Node.js 22.13+ and npm. Node 24 was
 used for the initial checks. The lockfile pins the dependencies.
 
 ```sh
@@ -16,7 +16,7 @@ if Eleventy is missing. To change the port, update the dev command and launchers
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Check the manifest, icon sizes and worker release hashing |
+| `npm test` | Check page layout, crop bounds, manifest icons and worker release hashing |
 | `npm run build` | Build static files in `dist/` |
 | `npm run check` | Run tests then build |
 | `npm run sync:design-system` | Copy the sibling checkout at `../nicolabz-design-system/src/` into the tracked snapshot |
@@ -24,13 +24,37 @@ if Eleventy is missing. To change the port, update the dev command and launchers
 Review the snapshot diff after synchronization. No sibling repository is required
 for a normal build. Keep personal PDFs and backups outside the checkout.
 
+## PDF reading session
+
+Choose **Ouvrir un PDF**. The browser reads the selected file into memory.
+No file is uploaded or stored by the application. Close with the top-left
+arrow or Escape. Selecting the same file starts again on page one. Encrypted
+files that require a password and unreadable documents show an error.
+
+- Turn pages with the arrows, left/right keys or a horizontal swipe.
+- Pinch using the browser's native zoom. The plus and minus buttons adjust
+  the page rendering independently from 100% to 300%. Tap the percentage
+  to reset this document zoom. Horizontal swipes are ignored while zoomed.
+- Toggle **Recadrer** to compare the original with a trimmed view. A small
+  preview detects non-white pixels and preserves padding. On noisy scans or
+  pale pages, switch cropping off to inspect the full original.
+- The page uses device pixel density up to six million pixels and 4096 pixels
+  per side. These limits apply to the output canvas, not PDF decoding or file size.
+  Very large files may exceed the device's memory. This phase renders pixels
+  only and does not provide text selection, OCR or an accessible text layer.
+
+For the phone check, read ten pages each of a text document, an illustrated
+PDF and a scan. Try both orientations, pinch, manual zoom, cropping and turning
+pages. Check readability, clipping, responsiveness and browser stability.
+Record the device and browser before approving the next phase.
+
 ## Offline check
 
 The dev server skips worker registration. Serve the production output over
 localhost or HTTPS. For example, with Python installed, run
 `python -m http.server 8082 --bind 127.0.0.1 --directory dist` after building.
 Open [127.0.0.1:8082](http://127.0.0.1:8082), wait for the offline status,
-then disable networking and reload. Only the shell is available in this phase.
+then disable networking and reload. Reopen a local PDF to check the reader and worker without network access.
 If installation fails, check the network log for missing public assets. Use a
 separate port from development to avoid an old worker controlling the dev site.
 

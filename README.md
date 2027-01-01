@@ -1,12 +1,15 @@
 # Learn
 
-Learn is a mobile-first personal PDF reader in development. This initial release
-provides the Nicolabz application shell, local UI assets and an offline-ready
-start page. The library, PDF reader and annotations are still to come.
+Learn is a mobile-first PDF reader. Open a file from your device, turn pages,
+zoom and trim white margins. After the first successful production load the
+reader can open local documents offline.
+
+Your PDF stays on the device. Closing it clears the reading session. The
+library, saved progress and annotations are outside this first milestone.
 
 ## Quick start
 
-Use Node.js 20 or later and npm.
+Use Node.js 22.13 or later and npm. Node 24 is recommended.
 
 ```sh
 npm ci

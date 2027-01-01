@@ -71,8 +71,8 @@ rollback() {
 
 build() {
   command -v npm >/dev/null || fail "npm est requis."
-  node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' ||
-    fail "Node.js 20 ou plus récent est requis (ici : $(node --version))."
+  node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 13) ? 0 : 1)' ||
+    fail "Node.js 22.13 ou plus récent est requis (ici : $(node --version))."
   cd "$PROJECT_DIR"
   echo "Installation des dépendances..."
   npm ci --ignore-scripts

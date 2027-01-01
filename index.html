@@ -1,6 +1,39 @@
 ---
 layout: layouts/base.njk
 ---
-<img src="./assets/brand/learn.svg" width="72" height="72" alt="">
-<h1>{{ site.name }}</h1>
-<p>Votre espace de lecture est en préparation.</p>
+<section id="home">
+  <img src="./assets/brand/learn.svg" width="72" height="72" alt="">
+  <h1>{{ site.name }}</h1>
+  <p>Choisissez un PDF sur votre appareil.</p>
+  <label class="picker">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    Ouvrir un PDF
+    <input id="file" type="file" accept=".pdf,application/pdf" aria-label="Ouvrir un PDF">
+  </label>
+  <small>Lecture locale · Aucun fichier enregistré dans Learn</small>
+  <p id="error" role="alert"></p>
+</section>
+<section id="reader" aria-label="Lecture PDF" hidden>
+  <header>
+    <button id="close" aria-label="Fermer le PDF">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <strong id="title"></strong>
+    <button id="crop" aria-pressed="true" title="Recadrer les marges">Recadrer</button>
+  </header>
+  <div id="paper" tabindex="0" aria-label="Page du document"></div>
+  <span id="status" role="status"></span>
+  <nav aria-label="Commandes de lecture">
+    <button id="previous" aria-label="Page précédente">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <output id="count"></output>
+    <button id="next" aria-label="Page suivante">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button id="minus" aria-label="Réduire">−</button>
+    <button id="fit" aria-label="Ajuster à la largeur">100 %</button>
+    <button id="plus" aria-label="Agrandir">+</button>
+  </nav>
+</section>
+<script type="module" src="./scripts/ui/reader.js"></script>

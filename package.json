@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "sync:design-system": "node scripts/sync-design-system.js",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@awesome.me/webawesome": "3.14.0",
-    "@fortawesome/fontawesome-free": "7.3.0"
+    "@fortawesome/fontawesome-free": "7.3.0",
+    "pdfjs-dist": "6.5.438"
   }
 }

@@ -1,9 +1,14 @@
 # Learn handoff
 
-P-1 provides one static Eleventy application. The French start page is a
-placeholder. The approved prototype supplied the Learn icons only. There is no
-PDF renderer, data store, demo collection, authentication or synchronization.
+P0 provides a local PDF reading session. There is no library, persistence,
+authentication, synchronization or document upload.
 
+- `src/scripts/ui/reader.js` handles file selection, navigation, zoom and resize.
+  `src/scripts/services/pdf-reader.js` owns the PDF.js worker and page lifecycle.
+  `src/scripts/core/page-layout.js` computes crop bounds and canvas dimensions.
+- `scripts/build-pdf.js` stages browser modules and supporting files from
+  pdfjs-dist for both development and production. Keep the main and worker
+  versions together. The public cache includes these resources, never user PDFs.
 - `eleventy.config.js` combines `index.html`, Nunjucks layouts and site data.
   It copies public resources and bundles Web Awesome and Font Awesome locally.
 - Production builds generate `dist/sw.js` from `src/pwa/sw.js` and a list
@@ -12,8 +17,6 @@ PDF renderer, data store, demo collection, authentication or synchronization.
 - `ops/` tests and builds from a server clone, then switches the Nginx site
   to a versioned release. No Node process runs in production.
 
-Next milestone: P0, a narrow PDF.js reading test using text, illustrated and
-scanned documents. Check page navigation, memory limits, zoom, rotation and
-margin cropping. Confirm ten consecutive pages are comfortable on the target
-phone before proceeding. See [PROJECT.md](PROJECT.md) for boundaries and
-[USAGE.md](USAGE.md) for commands.
+Before proceeding to the library, confirm ten consecutive pages are comfortable
+on the target phone. See [PROJECT.md](PROJECT.md) for boundaries and
+[USAGE.md](USAGE.md) for commands and the device checklist.
