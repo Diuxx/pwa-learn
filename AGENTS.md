@@ -180,4 +180,4 @@ Follow relevant documentation referenced by PROJECT.md.
 Prefer project-specific instructions when they are more precise than these general principles.
 Do not introduce changes that conflict with the project's established conventions without explicit justification.
 
-For Learn, keep the Eleventy site and the Angular preview deployable independently. Preserve the approved mobile layout when implementing product screens. Keep private reading material and annotations out of Git and public build outputs.
+Learn uses the Eleventy build only. Keep the site deployable with the shared Nicolabz scripts. Preserve the approved mobile layout when implementing product screens. Keep private reading material and annotations out of Git and public build outputs.
