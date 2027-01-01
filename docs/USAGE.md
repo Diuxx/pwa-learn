@@ -38,6 +38,10 @@ Long-press a cover, right-click or use Shift+F10 to hide or delete a book.
 **Cachés** restores hidden books. Confirming deletion removes the local PDF
 and cover and resets reading history on reimport. The original is unchanged.
 
+- Short pages are vertically centered by default. **Remplir** stretches the
+  full page to the reading area. This can distort text and graphics. Tap again
+  to restore proportions. Switching modes resets zoom to 100%. The choice lasts
+  until the document closes and leaves the original PDF unchanged.
 - Tap the page to hide or restore the controls. With the page focused, press
   Enter to toggle the controls. Escape closes the document in either mode.
 - Turn pages with the arrows, left/right keys or a horizontal swipe.

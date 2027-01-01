@@ -8,6 +8,7 @@ layout: layouts/base.njk
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
     </button>
     <strong id="title"></strong>
+    <button id="fill" aria-pressed="false" title="Étirer la page pour remplir la zone de lecture">Remplir</button>
     <button id="crop" aria-pressed="true" title="Recadrer les marges">Recadrer</button>
   </header>
   <div id="paper" tabindex="0" aria-label="Page du document"></div>
@@ -21,7 +22,7 @@ layout: layouts/base.njk
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
     </button>
     <button id="minus" aria-label="Réduire">−</button>
-    <button id="fit" aria-label="Ajuster à la largeur">100 %</button>
+    <button id="fit" aria-label="Revenir à 100 %">100 %</button>
     <button id="plus" aria-label="Agrandir">+</button>
   </nav>
 </section>
