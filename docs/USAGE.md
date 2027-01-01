@@ -1,0 +1,80 @@
+# Learn usage guide
+
+## Development
+
+Run commands from the repository root with Node.js 20+ and npm. Node 24 was
+used for the initial checks. The lockfile pins the dependencies.
+
+```sh
+npm ci
+npm run dev
+```
+
+Visit [localhost:8081](http://localhost:8081). The Windows launcher is
+`lancer.bat`. The shell equivalent is `sh lancer.sh`. Both install dependencies
+if Eleventy is missing. To change the port, update the dev command and launchers together.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Check the manifest, icon sizes and worker release hashing |
+| `npm run build` | Build static files in `dist/` |
+| `npm run check` | Run tests then build |
+| `npm run sync:design-system` | Copy the sibling checkout at `../nicolabz-design-system/src/` into the tracked snapshot |
+
+Review the snapshot diff after synchronization. No sibling repository is required
+for a normal build. Keep personal PDFs and backups outside the checkout.
+
+## Offline check
+
+The dev server skips worker registration. Serve the production output over
+localhost or HTTPS. For example, with Python installed, run
+`python -m http.server 8082 --bind 127.0.0.1 --directory dist` after building.
+Open [127.0.0.1:8082](http://127.0.0.1:8082), wait for the offline status,
+then disable networking and reload. Only the shell is available in this phase.
+If installation fails, check the network log for missing public assets. Use a
+separate port from development to avoid an old worker controlling the dev site.
+
+## Deployment
+
+Use a Debian or Ubuntu server with Bash, GNU core utilities, npm, Node.js,
+sudo, curl, OpenSSL and Nginx with sites-enabled support. For HTTPS install
+Certbot and its Nginx plugin. The default hostname is `learn.nicolabz.dev`.
+Confirm DNS and ports 80 and 443 before requesting a certificate. No Identity
+registration is needed for this phase.
+
+Run these commands from a server clone as the deployment user. Replace the email.
+
+```sh
+bash ops/deploy.sh --ssl --email=you@example.org
+bash ops/check.sh
+```
+
+For another host pass `--domain=reader.example.org` to deploy and
+`https://reader.example.org` to check. The deploy script also accepts
+`DOMAIN` and `CERTBOT_EMAIL` in the environment. The check script takes
+a URL without a trailing slash. It checks status codes, the manifest, worker,
+security headers and the HTTP redirect for HTTPS sites.
+
+| Operation | Command |
+| --- | --- |
+| Publish after pulling changes | `bash ops/deploy.sh` |
+| Refresh Nginx headers | `bash ops/deploy.sh --nginx` |
+| Activate the previous release | `bash ops/deploy.sh --rollback` |
+| Preview removal | `bash ops/clean.sh --dry-run` |
+
+Publishing runs `npm ci --ignore-scripts`, tests and the build before switching
+`/var/www/learn/current` atomically. The last five releases are retained under
+`/var/www/learn/releases`. Nginx configuration follows publication. If it fails,
+check the active release and run the checks again after resolving the error.
+The script preserves existing TLS configuration in `/etc/nginx/sites-available/learn`
+and manages `/etc/nginx/snippets/learn-headers.conf` separately.
+
+## Remove or change the domain
+
+Changing the hostname changes the browser storage origin. Back up any local
+data first. Point DNS for the new host at the server. Review the dry run,
+then run `bash ops/clean.sh` and type `learn` to confirm only if removal is intended.
+This removes the Learn site, headers, releases and eligible dedicated certificate.
+Shared certificates are retained. The clone and browser storage stay intact.
+For a domain change, repeat the first deployment with the new domain and check
+the new URL. The site is unavailable between removal and publication.
