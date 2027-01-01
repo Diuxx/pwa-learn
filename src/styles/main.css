@@ -82,7 +82,7 @@ body:has(#reader:not([hidden])) { overflow: hidden; }
 #reader #minus, #reader #plus { font-size: 22px; }
 #reader #fit { background: #194c3d; color: white; font-size: 13px; }
 #count { flex: 1; overflow-wrap: anywhere; }
-#paper { overflow: auto; min-width: 0; overscroll-behavior: contain; }
+#paper { touch-action: pan-x pan-y; overflow-anchor: none; overflow: auto; min-width: 0; overscroll-behavior: contain; }
 #paper canvas { display: block; margin: auto; }
 #status:empty { display: none; }
 #status:not(:empty) {
