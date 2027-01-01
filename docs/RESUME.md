@@ -1,6 +1,6 @@
 # Learn handoff
 
-P2 adds a local PDF library. There is no authentication or synchronization.
+P3 adds immersive reading and bounded page preloading. There is no authentication or synchronization.
 
 - `src/scripts/ui/library.js` controls the home screen, search, import and book actions.
   Notes is a placeholder until the annotation phase.
@@ -14,6 +14,8 @@ P2 adds a local PDF library. There is no authentication or synchronization.
 - `src/scripts/ui/reader.js` handles saved page IDs, navigation, zoom and resize.
   `src/scripts/services/pdf-reader.js` owns the PDF.js worker and page lifecycle.
   `src/scripts/core/page-layout.js` computes crop bounds and canvas dimensions.
+  `src/scripts/core/page-window.js` shares pending renders and cancels pages
+  outside the current spread of three or on layout changes.
 - `scripts/build-pdf.js` stages browser modules and supporting files from
   pdfjs-dist for both development and production. Keep the main and worker
   versions together. The public cache includes these resources, never user PDFs.

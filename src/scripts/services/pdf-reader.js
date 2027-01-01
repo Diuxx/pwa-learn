@@ -1,5 +1,6 @@
 import { getDocument, GlobalWorkerOptions } from '../../vendor/pdfjs/pdf.js';
 import { contentBounds, pageLayout } from '../core/page-layout.js';
+import { PageWindow } from '../core/page-window.js';
 
 const assets = new URL('../../vendor/pdfjs/', import.meta.url).href;
 GlobalWorkerOptions.workerSrc = assets + 'pdf.worker.js';
@@ -8,8 +9,8 @@ export class PdfReader {
   #loading;
   #document;
   #closed = false;
-  #render;
-  #bounds = new Map();
+  #pages = new PageWindow();
+  #displayed;
 
   async open(file) {
     const data = file instanceof ArrayBuffer ? file : await file.arrayBuffer();
@@ -27,24 +28,32 @@ export class PdfReader {
     return { pageIds: Array.from({ length: this.#document.numPages }, (_, i) => String(i + 1)) };
   }
 
-  async #draw(page, canvas, viewport, transform) {
+  async #draw(page, canvas, viewport, signal) {
+    signal?.throwIfAborted();
     if (this.#closed) throw new DOMException('Closed', 'AbortError');
-    this.#render = page.render({ canvas, viewport, transform, background: 'white' });
-    await this.#render.promise;
+    const task = page.render({ canvas, viewport, background: 'white' });
+    const cancel = () => task.cancel();
+    signal?.addEventListener('abort', cancel, { once: true });
+    try {
+      await task.promise;
+    } finally {
+      signal?.removeEventListener('abort', cancel);
+    }
   }
 
-  async #preview(page, size) {
+  async #preview(page, size, signal) {
     const preview = document.createElement('canvas');
     const viewport = page.getViewport({ scale: 480 / Math.max(size.width, size.height) });
     preview.width = Math.max(1, Math.ceil(viewport.width));
     preview.height = Math.max(1, Math.ceil(viewport.height));
-    await this.#draw(page, preview, viewport);
+    await this.#draw(page, preview, viewport, signal);
     return preview;
   }
 
-  async #measure(page, size) {
-    const preview = await this.#preview(page, size);
+  async #measure(page, size, signal) {
+    const preview = await this.#preview(page, size, signal);
     const pixels = preview.getContext('2d').getImageData(0, 0, preview.width, preview.height);
+    preview.width = 0;
     return contentBounds(pixels);
   }
 
@@ -62,32 +71,49 @@ export class PdfReader {
   }
 
   async renderPage(pageId, container, { zoom = 1, crop = true } = {}) {
-    const page = await this.#document.getPage(Number(pageId));
+    const width = Math.min(container.clientWidth, 1100) * zoom;
+    const density = window.devicePixelRatio;
+    const key = [width, density, crop].join('/');
+    const rendered = await this.#pages.show(Number(pageId), this.#document.numPages, key,
+      (number, signal) => this.#renderCanvas(number, width, density, crop, signal));
+    if (this.#closed || !rendered || rendered.signal.aborted) return;
+    container.replaceChildren(rendered.canvas);
+    // Keep the old image visible while resizing, then release its backing store.
+    if (this.#displayed?.signal.aborted) this.#displayed.canvas.width = 0;
+    this.#displayed = rendered;
+  }
+
+  async #renderCanvas(pageId, width, density, crop, signal) {
+    const page = await this.#document.getPage(pageId);
+    const canvas = document.createElement('canvas');
     try {
+      signal.throwIfAborted();
       const size = page.getViewport({ scale: 1 });
-      if (crop && !this.#bounds.has(pageId)) this.#bounds.set(pageId, await this.#measure(page, size));
-      const width = Math.min(container.clientWidth, 1100) * zoom;
-      const layout = pageLayout(size, crop ? this.#bounds.get(pageId) : null, width, window.devicePixelRatio);
-      const canvas = document.createElement('canvas');
+      const bounds = crop ? await this.#measure(page, size, signal) : null;
+      const layout = pageLayout(size, bounds, width, density);
       canvas.width = layout.width;
       canvas.height = layout.height;
       canvas.style.width = width + 'px';
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Page ' + pageId);
       const viewport = page.getViewport({ scale: layout.scale, offsetX: layout.offsetX, offsetY: layout.offsetY });
-      await this.#draw(page, canvas, viewport);
-      if (!this.#closed) container.replaceChildren(canvas);
+      await this.#draw(page, canvas, viewport, signal);
+      signal.throwIfAborted();
+      signal.addEventListener('abort', () => {
+        if (!canvas.isConnected) canvas.width = 0;
+      }, { once: true });
+      return { canvas, signal };
     } finally {
-      this.#render = null;
+      if (signal.aborted) canvas.width = 0;
       page.cleanup();
     }
   }
 
   async close() {
     this.#closed = true;
-    this.#render?.cancel();
+    this.#pages.clear();
+    this.#displayed = null;
     await this.#loading?.destroy();
-    this.#bounds.clear();
     this.#document = null;
   }
 }

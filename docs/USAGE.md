@@ -38,6 +38,8 @@ Long-press a cover, right-click or use Shift+F10 to hide or delete a book.
 **Cachés** restores hidden books. Confirming deletion removes the local PDF
 and cover and resets reading history on reimport. The original is unchanged.
 
+- Tap the page to hide or restore the controls. With the page focused, press
+  Enter to toggle the controls. Escape closes the document in either mode.
 - Turn pages with the arrows, left/right keys or a horizontal swipe.
 - Pinch on the PDF to zoom from 100% to 300% around your fingers. The bars
   stay fixed. Drag with one finger to pan, use plus or minus to move to the
@@ -51,7 +53,12 @@ and cover and resets reading history on reimport. The original is unchanged.
   Very large files may exceed the device's memory. This phase renders pixels
   only and does not provide text selection, OCR or an accessible text layer.
 
-For the phone check, read ten pages each of a text document, an illustrated
+The reader preloads adjacent pages and keeps at most three rendered pages
+in its cache. Changing zoom, cropping or render width replaces that cache.
+PDF.js can still hold the original file and shared resources in memory.
+
+For the phone check, turn through a 300-page PDF, compare early and late
+page turns and check resume after reopening. Read ten pages each of a text document, an illustrated
 PDF and a scan. Try both orientations, pinch, manual zoom, cropping and turning
 pages. Check readability, clipping, responsiveness and browser stability.
 Record the device and browser before approving the next phase.
