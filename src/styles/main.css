@@ -91,3 +91,7 @@ body:has(#reader:not([hidden])) { overflow: hidden; }
   #reader nav { grid-row: 1; grid-column: 2; }
   #paper { grid-column: 1 / -1; }
 }
+
+#reader.immersive { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
+#reader.immersive #paper { grid-area: 1 / 1; }
+#reader.immersive header, #reader.immersive nav { display: none; }

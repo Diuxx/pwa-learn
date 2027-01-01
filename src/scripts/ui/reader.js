@@ -28,6 +28,7 @@ async function closeDocument(message = '') {
   const previous = session;
   session = null;
   viewer.hidden = true;
+  viewer.classList.remove('immersive');
   byId('home').hidden = false;
 
   byId('title').textContent = '';
@@ -119,6 +120,17 @@ byId('crop').onclick = () => {
   session.crop = !session.crop;
   refresh(true);
 };
+
+function toggleControls() {
+  if (!session || session.busy || session.pinch) return;
+  viewer.classList.toggle('immersive');
+  paper.focus({ preventScroll: true });
+}
+
+paper.addEventListener('click', toggleControls);
+paper.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.repeat) toggleControls();
+});
 
 document.addEventListener('keydown', event => {
   if (!session || event.altKey || event.ctrlKey || event.metaKey) return;
