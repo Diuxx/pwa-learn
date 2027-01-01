@@ -32,9 +32,10 @@ arrow or Escape. Selecting the same file starts again on page one. Encrypted
 files that require a password and unreadable documents show an error.
 
 - Turn pages with the arrows, left/right keys or a horizontal swipe.
-- Pinch using the browser's native zoom. The plus and minus buttons adjust
-  the page rendering independently from 100% to 300%. Tap the percentage
-  to reset this document zoom. Horizontal swipes are ignored while zoomed.
+- Pinch on the PDF to zoom from 100% to 300% around your fingers. The bars
+  stay fixed. Drag with one finger to pan, use plus or minus to move to the
+  next zoom level, or tap the percentage to fit the width. A horizontal
+  swipe only changes pages at 100%.
 - Toggle **Recadrer** to compare the original with a trimmed view. A small
   preview detects non-white pixels and preserves padding. On noisy scans or
   pale pages, switch cropping off to inspect the full original.

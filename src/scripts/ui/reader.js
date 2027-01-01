@@ -1,19 +1,25 @@
+import { anchoredOffset, maxZoom, minZoom, pinchZoom, stepZoom } from '../core/page-zoom.js';
+
 const byId = id => document.getElementById(id);
 const input = byId('file');
 const paper = byId('paper');
 const viewer = byId('reader');
-const zoomLevels = [1, 1.25, 1.5, 2, 2.5, 3];
 let session;
 
+function showZoom() {
+  const { busy, zoom } = session;
+  byId('minus').disabled = busy || zoom <= minZoom;
+  byId('plus').disabled = busy || zoom >= maxZoom;
+  byId('fit').textContent = Math.round(100 * zoom) + ' %';
+}
+
 function showControls() {
-  const { busy, index, pages, zoom, crop } = session;
+  const { busy, index, pages, crop } = session;
+  showZoom();
   byId('previous').disabled = busy || index === 0;
   byId('next').disabled = busy || index >= pages.length - 1;
-  byId('minus').disabled = busy || zoom === 0;
-  byId('plus').disabled = busy || zoom === zoomLevels.length - 1;
   byId('fit').disabled = byId('crop').disabled = busy;
   byId('crop').setAttribute('aria-pressed', String(crop));
-  byId('fit').textContent = Math.round(100 * zoomLevels[zoom]) + ' %';
   byId('count').textContent = pages.length ? (index + 1) + ' / ' + pages.length : '';
   byId('status').textContent = busy ? 'Chargement…' : '';
 }
@@ -41,7 +47,7 @@ function fail(error, active) {
 
 async function refresh(keepPosition = false) {
   const active = session;
-  if (!active || active.busy) return;
+  if (!active || active.busy || active.pinch) return;
   const progress = keepPosition ? paper.scrollTop / paper.scrollHeight : 0;
   const center = (paper.scrollLeft + paper.clientWidth / 2) / paper.scrollWidth;
   active.busy = true;
@@ -49,7 +55,7 @@ async function refresh(keepPosition = false) {
   showControls();
   try {
     await active.reader.renderPage(active.pages[active.index], paper, {
-      crop: active.crop, zoom: zoomLevels[active.zoom],
+      crop: active.crop, zoom: active.zoom,
     });
     if (session !== active) return;
     paper.scrollTop = progress * paper.scrollHeight;
@@ -70,7 +76,7 @@ input.addEventListener('change', async () => {
   input.disabled = true;
   try {
     const { PdfReader } = await import('../services/pdf-reader.js');
-    session = { reader: new PdfReader(), pages: [], index: 0, crop: true, zoom: 0, busy: true };
+    session = { reader: new PdfReader(), pages: [], index: 0, crop: true, zoom: minZoom, busy: true };
   } catch {
     byId('error').textContent = 'Liseuse indisponible. Rechargez Learn avec une connexion.';
     return;
@@ -95,24 +101,25 @@ input.addEventListener('change', async () => {
 });
 
 function turn(step) {
-  if (!session || session.busy || !session.pages[session.index + step]) return;
+  if (!session || session.busy || session.pinch || !session.pages[session.index + step]) return;
   session.index += step;
   refresh();
 }
 
-function zoomTo(index) {
-  if (!session || session.busy || !zoomLevels[index]) return;
-  session.zoom = index;
+function zoomTo(zoom) {
+  if (!session || session.busy || session.pinch || zoom === session.zoom) return;
+  session.zoom = zoom;
   refresh(true);
 }
 
 byId('close').onclick = () => closeDocument();
 byId('previous').onclick = () => turn(-1);
 byId('next').onclick = () => turn(1);
-byId('minus').onclick = () => zoomTo(session.zoom - 1);
-byId('plus').onclick = () => zoomTo(session.zoom + 1);
-byId('fit').onclick = () => zoomTo(0);
+byId('minus').onclick = () => zoomTo(stepZoom(session.zoom, -1));
+byId('plus').onclick = () => zoomTo(stepZoom(session.zoom, 1));
+byId('fit').onclick = () => zoomTo(minZoom);
 byId('crop').onclick = () => {
+  if (session.pinch) return;
   session.crop = !session.crop;
   refresh(true);
 };
@@ -126,22 +133,64 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// Leave pinch and pan to the browser. A second finger cancels the entire swipe.
+// One finger keeps native scrolling. Two fingers resize the existing canvas
+// immediately, then PDF.js redraws it once at the final resolution.
 let start;
+function touchGeometry([a, b]) {
+  const box = paper.getBoundingClientRect();
+  return {
+    x: (a.clientX + b.clientX) / 2 - box.left,
+    y: (a.clientY + b.clientY) / 2 - box.top,
+    distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+  };
+}
+
 paper.addEventListener('touchstart', event => {
   start = event.touches.length === 1 ? event.touches[0] : null;
-}, { passive: true });
-paper.addEventListener('touchcancel', () => { start = null; });
-paper.addEventListener('touchend', event => {
+  if (event.touches.length !== 2 || !session || session.busy) return;
+  if (event.cancelable) event.preventDefault();
+  session.pinch = {
+    ...touchGeometry(event.touches),
+    zoom: session.zoom,
+    width: paper.firstElementChild.getBoundingClientRect().width,
+    left: paper.scrollLeft,
+    top: paper.scrollTop,
+  };
+}, { passive: false });
+
+paper.addEventListener('touchmove', event => {
+  const pinch = session?.pinch;
+  if (!pinch || event.touches.length !== 2) return;
+  if (event.cancelable) event.preventDefault();
+  const center = touchGeometry(event.touches);
+  session.zoom = pinchZoom(pinch.zoom, center.distance, pinch.distance);
+  const ratio = session.zoom / pinch.zoom;
+  paper.firstElementChild.style.width = pinch.width * ratio + 'px';
+  paper.scrollLeft = anchoredOffset(pinch.left, pinch.x, center.x, ratio);
+  paper.scrollTop = anchoredOffset(pinch.top, pinch.y, center.y, ratio);
+  showZoom();
+}, { passive: false });
+
+function endGesture(event) {
   const first = start;
   start = null;
-  if (!first || !session || session.zoom || window.visualViewport?.scale > 1.01) return;
+  if (!session) return;
+  if (session.pinch) {
+    if (event.touches.length >= 2 && event.type !== 'touchcancel') return;
+    const { zoom } = session.pinch;
+    session.pinch = null;
+    if (session.zoom !== zoom || session.width !== paper.clientWidth) refresh(true);
+    return;
+  }
+  if (!first || event.type === 'touchcancel' || session.zoom > minZoom || window.visualViewport?.scale > 1.01) return;
   const end = event.changedTouches[0];
   const dx = end.clientX - first.clientX;
   if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(end.clientY - first.clientY)) {
     turn(dx < 0 ? 1 : -1);
   }
-});
+}
+paper.addEventListener('touchcancel', endGesture);
+paper.addEventListener('touchend', endGesture);
 
 let resizeTimer;
 new ResizeObserver(() => {
