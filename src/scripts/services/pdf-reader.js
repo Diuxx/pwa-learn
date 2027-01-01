@@ -70,8 +70,8 @@ export class PdfReader {
     }
   }
 
-  async renderPage(pageId, container, { zoom = 1, crop = true } = {}) {
-    const width = Math.min(container.clientWidth, 1100) * zoom;
+  async renderPage(pageId, container, { zoom = 1, crop = true, fill = false } = {}) {
+    const width = (fill ? container.clientWidth : Math.min(container.clientWidth, 1100)) * zoom;
     const density = window.devicePixelRatio;
     const key = [width, density, crop].join('/');
     const rendered = await this.#pages.show(Number(pageId), this.#document.numPages, key,

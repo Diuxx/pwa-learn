@@ -42,6 +42,7 @@ body:has(#reader:not([hidden])) { overflow: hidden; }
   inset: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   background: #fafaf8;
   color: #17191c;
   padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right))
@@ -50,6 +51,7 @@ body:has(#reader:not([hidden])) { overflow: hidden; }
   z-index: 1;
 }
 #reader header, #reader nav {
+  min-width: 0;
   background: white;
   border: 1px solid #e2e5e1;
   box-shadow: 0 4px 16px #153d320e;
@@ -62,15 +64,16 @@ body:has(#reader:not([hidden])) { overflow: hidden; }
   margin: auto;
   font-size: 14px;
 }
-#reader strong { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; margin-right: auto; }
+#reader strong { min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; margin-right: auto; }
 #reader button:disabled { opacity: .35; cursor: default; }
-#reader #crop[aria-pressed=true] { background: #eaf3ea; }
+#reader header button[aria-pressed=true] { background: #eaf3ea; }
 #reader nav { max-width: 480px; justify-content: space-between; font-variant-numeric: tabular-nums; }
 #reader #minus, #reader #plus { font-size: 22px; }
 #reader #fit { background: #194c3d; color: white; font-size: 13px; }
 #count { flex: 1; overflow-wrap: anywhere; }
-#paper { touch-action: pan-x pan-y; overflow-anchor: none; overflow: auto; min-width: 0; overscroll-behavior: contain; }
-#paper canvas { display: block; margin: auto; }
+#paper { display: flex; flex-direction: column; min-height: 0; touch-action: pan-x pan-y; overflow-anchor: none; overflow: auto; min-width: 0; overscroll-behavior: contain; }
+#paper canvas { flex: none; margin: auto; }
+#paper.fill canvas { height: var(--page-height); }
 #status:empty { display: none; }
 #status:not(:empty) {
   position: absolute;
@@ -87,7 +90,6 @@ body:has(#reader:not([hidden])) { overflow: hidden; }
     grid-template-columns: minmax(0, 1fr) min(54%, 460px);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  #reader header { min-width: 0; }
   #reader nav { grid-row: 1; grid-column: 2; }
   #paper { grid-column: 1 / -1; }
 }

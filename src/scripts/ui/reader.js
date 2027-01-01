@@ -18,7 +18,8 @@ function showControls() {
   showZoom();
   byId('previous').disabled = busy || index === 0;
   byId('next').disabled = busy || index >= pages.length - 1;
-  byId('fit').disabled = byId('crop').disabled = busy;
+  byId('fit').disabled = byId('crop').disabled = byId('fill').disabled = busy;
+  byId('fill').setAttribute('aria-pressed', String(session.fill));
   byId('crop').setAttribute('aria-pressed', String(crop));
   byId('count').textContent = pages.length ? (index + 1) + ' / ' + pages.length : '';
   byId('status').textContent = busy ? 'Chargement…' : '';
@@ -56,9 +57,11 @@ async function refresh(keepPosition = false) {
   showControls();
   try {
     await active.reader.renderPage(active.pages[active.index], paper, {
-      crop: active.crop, zoom: active.zoom,
+      crop: active.crop, zoom: active.zoom, fill: active.fill,
     });
     if (session !== active) return;
+    paper.classList.toggle('fill', active.fill);
+    paper.style.setProperty('--page-height', active.zoom * 100 + '%');
     paper.scrollTop = progress * paper.scrollHeight;
     paper.scrollLeft = keepPosition ? center * paper.scrollWidth - paper.clientWidth / 2 : 0;
     const pageId = active.pages[active.index];
@@ -78,7 +81,7 @@ async function refresh(keepPosition = false) {
 
 export async function openBook(book, file, onClose) {
   const { PdfReader } = await import('../services/pdf-reader.js');
-  session = { reader: new PdfReader(), pages: [], index: 0, crop: true, zoom: minZoom, busy: true, book, onClose };
+  session = { reader: new PdfReader(), pages: [], index: 0, crop: true, fill: false, zoom: minZoom, busy: true, book, onClose };
   const active = session;
   byId('title').textContent = book.title;
   byId('home').hidden = true;
@@ -115,6 +118,12 @@ byId('next').onclick = () => turn(1);
 byId('minus').onclick = () => zoomTo(stepZoom(session.zoom, -1));
 byId('plus').onclick = () => zoomTo(stepZoom(session.zoom, 1));
 byId('fit').onclick = () => zoomTo(minZoom);
+byId('fill').onclick = () => {
+  if (session.pinch) return;
+  session.fill = !session.fill;
+  session.zoom = minZoom;
+  refresh();
+};
 byId('crop').onclick = () => {
   if (session.pinch) return;
   session.crop = !session.crop;
@@ -157,12 +166,15 @@ paper.addEventListener('touchstart', event => {
   start = event.touches.length === 1 ? event.touches[0] : null;
   if (event.touches.length !== 2 || !session || session.busy) return;
   if (event.cancelable) event.preventDefault();
+  // The page can start below the top edge when it is vertically centered.
+  const canvas = paper.firstElementChild.getBoundingClientRect();
+  const box = paper.getBoundingClientRect();
   session.pinch = {
     ...touchGeometry(event.touches),
     zoom: session.zoom,
-    width: paper.firstElementChild.getBoundingClientRect().width,
-    left: paper.scrollLeft,
-    top: paper.scrollTop,
+    width: canvas.width,
+    left: box.left - canvas.left,
+    top: box.top - canvas.top,
   };
 }, { passive: false });
 
@@ -174,6 +186,7 @@ paper.addEventListener('touchmove', event => {
   session.zoom = pinchZoom(pinch.zoom, center.distance, pinch.distance);
   const ratio = session.zoom / pinch.zoom;
   paper.firstElementChild.style.width = pinch.width * ratio + 'px';
+  paper.style.setProperty('--page-height', session.zoom * 100 + '%');
   paper.scrollLeft = anchoredOffset(pinch.left, pinch.x, center.x, ratio);
   paper.scrollTop = anchoredOffset(pinch.top, pinch.y, center.y, ratio);
   showZoom();
