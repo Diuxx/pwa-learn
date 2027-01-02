@@ -149,9 +149,11 @@ body.nz-base { background: #fafaf8; color: #17191c; color-scheme: light; }
 .identity .avatar { width: 46px; height: 46px; background: white; }
 .identity strong { color: var(--green); font-size: 16px; }
 .identity div span { display: block; color: #43584e; font-size: 13px; }
-#settings .account button { opacity: 1; background: white; font-size: 14px; color: #536a62; margin-top: 12px; }
-#settings #signIn { width: 100%; flex-wrap: wrap; padding: 8px; }
-#signIn small { background: #f2f3f0; border-radius: 8px; padding: 3px 6px; }
+#settings .account button { background: white; font-size: 14px; color: #536a62; margin-top: 12px; }
+#settings .account > button { width: 100%; padding: 8px; }
+#settings #signIn { color: white; background: var(--green); }
+#settings #confirmLogout p { margin-top: 12px; padding: 0; font-size: 14px; }
+#settings #logout { color: #a43422; }
 #accountActions { display: flex; gap: 6px; flex-wrap: wrap; }
 #accountActions button { flex: 1; }
 #settings {

@@ -1,4 +1,4 @@
-import { showAccount } from './account.js';
+import { startIdentity } from './identity.js';
 import { filterNotes, renderNotes, renderEntryResults } from './notes.js';
 import { createBackup, parseBackup } from '../core/backup.js';
 import { forgetDrafts } from './annotations.js';
@@ -491,5 +491,5 @@ function confirmRestore(backup) {
   });
 }
 
-showAccount(null);
+startIdentity(notify);
 run(reload);

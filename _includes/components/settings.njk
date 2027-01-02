@@ -14,10 +14,15 @@
         <span id="accountStatus" role="status">Vos livres et vos notes restent sur cet appareil.</span>
       </div>
     </div>
-    <button id="signIn" disabled>Se connecter avec Google <small>Bientôt</small></button>
-    <div id="accountActions" hidden>
-      <button disabled>Synchroniser</button>
-      <button disabled>Déconnexion</button>
+    <button id="signIn" disabled>Se connecter avec Google</button>
+    <button id="retrySession" hidden>Réessayer</button>
+    <button id="signOut" hidden>Se déconnecter</button>
+    <div id="confirmLogout" hidden>
+      <p>Cette déconnexion concerne aussi Pécule et Batch & Co dans ce navigateur. Vos livres et vos notes resteront sur cet appareil.</p>
+      <div id="accountActions">
+        <button id="cancelLogout">Annuler</button>
+        <button id="logout">Déconnexion</button>
+      </div>
     </div>
   </section>
   <h3>Stockage</h3>

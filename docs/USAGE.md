@@ -31,7 +31,11 @@ thumbnail and detects duplicates by content even after a rename. Invalid files,
 password-protected PDFs and storage failures show a message. Tap the profile
 icon at the left of the bottom bar in **Livres** or **Notes** for PDF size,
 estimated site usage, persistence, offline status, backups and gesture help.
-Learn works in local mode. Google sign-in is not enabled yet. Dismissed update announcements
+Google sign-in is optional. Learn recognizes an existing Nicolabz Identity
+session. Otherwise choose **Se connecter avec Google** in the profile panel.
+Signing out also ends the shared session for Pécule and Batch & Co in this
+browser. All accounts and local mode share the same library in this browser
+profile. Signing in does not upload data or enable Drive sync. Dismissed update announcements
 remain actionable in settings until you reload.
 The browser may decline persistent storage. Keep the originals separately.
 
@@ -126,8 +130,13 @@ separate port from development to avoid an old worker controlling the dev site.
 Use a Debian or Ubuntu server with Bash, GNU core utilities, npm, Node.js,
 sudo, curl, OpenSSL and Nginx with sites-enabled support. For HTTPS install
 Certbot and its Nginx plugin. The default hostname is `learn.nicolabz.dev`.
-Confirm DNS and ports 80 and 443 before requesting a certificate. No Identity
-registration is needed for this phase.
+Confirm DNS and ports 80 and 443 before requesting a certificate.
+
+For sign-in, register client `learn` in Identity with the exact origin
+`https://learn.nicolabz.dev` and `requiresDrive: false`. For development,
+allow `http://localhost:8081` on a local Identity instance at
+`http://localhost:3000`. Use localhost for both. Google configuration and
+the OAuth callback stay on Identity. Without Identity, local reading still works.
 
 Run these commands from a server clone as the deployment user. Replace the email.
 
