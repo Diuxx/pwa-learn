@@ -44,6 +44,8 @@ and cover and resets reading history on reimport. The original is unchanged.
   until the document closes and leaves the original PDF unchanged.
 - Tap the page to hide or restore the controls. With the page focused, press
   Enter to toggle the controls. Escape closes the document in either mode.
+- Tap the page counter between the arrows, enter a page number and press
+  **Aller** or Enter. **Annuler** or Escape keeps your current page.
 - Turn pages with the arrows, left/right keys or a horizontal swipe.
 - Pinch on the PDF to zoom from 100% to 300% around your fingers. The bars
   stay fixed. Drag with one finger to pan, use plus or minus to move to the

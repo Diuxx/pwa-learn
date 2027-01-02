@@ -20,7 +20,7 @@ layout: layouts/base.njk
     <button id="previous" aria-label="Page précédente">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
     </button>
-    <output id="count"></output>
+    <button id="count" aria-haspopup="dialog" aria-controls="jump" title="Aller à la page" disabled></button>
     <button id="next" aria-label="Page suivante">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
     </button>
@@ -32,6 +32,21 @@ layout: layouts/base.njk
       <span hidden></span>
     </button>
   </nav>
+  <dialog id="jump" aria-labelledby="jumpLabel">
+    <form id="jumpForm" novalidate>
+      <label id="jumpLabel" for="pageNumber">Aller à la page</label>
+      <div>
+        <input id="pageNumber" inputmode="numeric" enterkeyhint="go" autocomplete="off"
+               aria-describedby="pageLimit jumpError" autofocus required>
+        <span id="pageLimit"></span>
+      </div>
+      <p id="jumpError" role="alert"></p>
+      <div>
+        <button type="button" id="cancelJump">Annuler</button>
+        <button id="goToPage">Aller</button>
+      </div>
+    </form>
+  </dialog>
   {% include "components/annotations.njk" %}
 </section>
 <script type="module" src="./scripts/ui/library.js"></script>

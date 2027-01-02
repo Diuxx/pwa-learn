@@ -5,6 +5,9 @@ import { recordPage } from '../core/library-store.js';
 const byId = id => document.getElementById(id);
 const paper = byId('paper');
 const viewer = byId('reader');
+const count = byId('count');
+const jump = byId('jump');
+const pageNumber = byId('pageNumber');
 let session;
 
 function showZoom() {
@@ -23,12 +26,15 @@ function showControls() {
   byId('fit').disabled = byId('crop').disabled = byId('fill').disabled = busy;
   byId('fill').setAttribute('aria-pressed', String(session.fill));
   byId('crop').setAttribute('aria-pressed', String(crop));
-  byId('count').textContent = pages.length ? (index + 1) + ' / ' + pages.length : '';
+  count.disabled = busy || !pages.length;
+  count.textContent = pages.length ? `${index + 1} / ${pages.length}` : '';
+  count.setAttribute('aria-label', `Page ${index + 1} sur ${pages.length}. Aller à la page`);
   byId('status').textContent = busy ? 'Chargement…' : '';
 }
 
 async function closeDocument(message = '') {
   const previous = session;
+  jump.close();
   session = null;
   clearAnnotations();
   viewer.hidden = true;
@@ -110,6 +116,38 @@ function turn(step) {
   refresh();
 }
 
+function clearJumpError() {
+  pageNumber.removeAttribute('aria-invalid');
+  byId('jumpError').textContent = '';
+}
+
+count.onclick = () => {
+  if (session.pinch) return;
+  clearJumpError();
+  pageNumber.value = String(session.index + 1);
+  byId('pageLimit').textContent = 'sur ' + session.pages.length;
+  jump.showModal();
+  pageNumber.select();
+};
+pageNumber.oninput = clearJumpError;
+byId('cancelJump').onclick = () => jump.close();
+byId('jumpForm').onsubmit = event => {
+  event.preventDefault();
+  const value = pageNumber.value.trim();
+  const number = Number(value);
+  if (!/^\d+$/.test(value) || number < 1 || number > session.pages.length) {
+    pageNumber.setAttribute('aria-invalid', 'true');
+    byId('jumpError').textContent = `Saisissez un numéro entre 1 et ${session.pages.length}.`;
+    pageNumber.focus();
+    pageNumber.select();
+    return;
+  }
+  if (session.busy) return;
+  jump.close();
+  const step = number - 1 - session.index;
+  if (step) turn(step);
+};
+
 function zoomTo(zoom) {
   if (!session || session.busy || session.pinch || zoom === session.zoom) return;
   session.zoom = zoom;
@@ -146,7 +184,7 @@ paper.addEventListener('keydown', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (!session || byId('sheet').open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!session || jump.open || byId('sheet').open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Escape') return closeDocument();
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
