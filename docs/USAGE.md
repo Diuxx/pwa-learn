@@ -67,6 +67,20 @@ PDF and a scan. Try both orientations, pinch, manual zoom, cropping and turning
 pages. Check readability, clipping, responsiveness and browser stability.
 Record the device and browser before approving the next phase.
 
+## Page annotations
+
+Tap the ribbon in the reader header to toggle a bookmark. Tap the notes icon
+at the right of the page controls to add a **Note** or **Pense-bête** (up to
+2,000 characters). Tap an existing entry to edit it or confirm deletion.
+Closing the panel keeps unsaved text in this tab for each page and edit.
+Reopen the same entry to resume editing. **Annuler** discards that edit.
+Save before closing the tab. Only saved entries persist across app restarts.
+
+Check a reminder to mark it done. The first unfinished reminder appears over
+the document and opens the same panel. Hide the controls to read beneath it.
+Annotations are local and do not modify the PDF. Deleting a book also removes
+its annotations from view. Reimporting the PDF starts a new record.
+
 ## Offline check
 
 The dev server skips worker registration. Serve the production output over

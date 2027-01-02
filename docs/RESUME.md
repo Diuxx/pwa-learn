@@ -1,13 +1,16 @@
 # Learn handoff
 
-P3 adds immersive reading and bounded page preloading. There is no authentication or synchronization.
+P4 adds page annotations. There is no authentication or synchronization.
 
 - `src/scripts/ui/library.js` controls the home screen, search, import and book actions.
-  Notes is a placeholder until the annotation phase.
+  The global notes list and filters are planned for P5.
+- `src/scripts/ui/annotations.js` handles the reader sheet, overlay and tab-local
+  drafts. `src/scripts/core/annotations.js` validates entry changes. Writes
+  check the current entry version inside a read-write transaction.
 - `src/scripts/services/import-pdf.js` checks the signature, hashes the original
   bytes and renders the first page before saving. The unique active hash also
   guards against simultaneous imports from different tabs.
-- `src/scripts/core/library-store.js` owns IndexedDB version 1. Keep schema
+- `src/scripts/core/library-store.js` owns IndexedDB version 2 with a compound book/page index. Keep schema
   upgrades in its migration function. PDF and cover blobs are separate from
   metadata and committed together. Deletion frees both blobs and the active
   hash, leaving a timestamped record. Reimport starts a new reading history.

@@ -1,3 +1,4 @@
+import { clearAnnotations, showAnnotations } from './annotations.js';
 import { anchoredOffset, maxZoom, minZoom, pinchZoom, stepZoom } from '../core/page-zoom.js';
 import { recordPage } from '../core/library-store.js';
 
@@ -15,6 +16,7 @@ function showZoom() {
 
 function showControls() {
   const { busy, index, pages, crop } = session;
+  byId('reader').classList.toggle('loading', busy);
   showZoom();
   byId('previous').disabled = busy || index === 0;
   byId('next').disabled = busy || index >= pages.length - 1;
@@ -28,6 +30,7 @@ function showControls() {
 async function closeDocument(message = '') {
   const previous = session;
   session = null;
+  clearAnnotations();
   viewer.hidden = true;
   viewer.classList.remove('immersive');
   byId('home').hidden = false;
@@ -67,6 +70,7 @@ async function refresh(keepPosition = false) {
     const pageId = active.pages[active.index];
     if (active.savedPage !== pageId) {
       active.savedPage = pageId;
+      showAnnotations(active.book.id, pageId);
       recordPage(active.book.id, pageId).catch(() => {
         active.warning = 'Impossible d’enregistrer la progression.';
       });
@@ -142,7 +146,7 @@ paper.addEventListener('keydown', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (!session || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!session || byId('sheet').open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Escape') return closeDocument();
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
