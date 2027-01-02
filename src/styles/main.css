@@ -2,22 +2,11 @@ body.nz-base {
   margin: 0;
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: 1fr auto;
   background: var(--color-background);
   color: var(--color-text);
   text-align: center;
 }
 main { min-width: 0; }
-footer { padding: 1rem 1rem calc(104px + env(safe-area-inset-bottom)); }
-#updateReload {
-  padding: .8rem 1rem;
-  background: var(--color-button);
-  color: var(--color-button-text);
-  border: 0;
-  border-radius: .875rem;
-  cursor: pointer;
-}
-
 [hidden] { display: none !important; }
 #reader button {
   display: inline-flex;

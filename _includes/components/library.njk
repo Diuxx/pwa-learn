@@ -1,7 +1,22 @@
 <section id="home">
   <h1 class="sr-only">Learn</h1>
+  {% if eleventy.env.runMode == "build" %}
+  <header id="updateBanner" hidden>
+    <span role="status">Une mise à jour est disponible.</span>
+    <button id="updateReload" class="primary">Actualiser</button>
+    <button id="dismissUpdate" aria-label="Masquer l’annonce">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  {% endif %}
   <div id="library">
     <section id="welcome" hidden>
+      <button id="openSettings" aria-label="Paramètres" aria-haspopup="dialog" aria-controls="settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2 3.5-1.9 1.8.2 2.6-.2 2.6 1.9 1.8-2 3.5-2.3-1.3-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.3-2-3.5L5 14.6 4.8 12 5 9.4 3.1 7.6l2-3.5 2.3 1.3 2-.9z"/>
+          <circle cx="12" cy="12" r="3.3"/>
+        </svg>
+      </button>
       <img src="./assets/brand/learn.svg" width="72" height="72" alt="">
       <h2>Votre bibliothèque</h2>
       <p>Ajoutez un PDF pour commencer à lire sur cet appareil.</p>
@@ -30,9 +45,9 @@
         </label>
       </div>
       <div class="grid"></div>
-      <p id="hint">Appui long ou clic droit sur un livre pour voir ses options.</p>
+      <p id="allHidden" hidden>Tous vos livres sont cachés.</p>
     </section>
-    <small id="storage"></small>
+    {% include "components/settings.njk" %}
   </div>
   <section id="notes" hidden>
     <div class="section-title">

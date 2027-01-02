@@ -12,7 +12,13 @@ function offerUpdates(registration) {
   let controlled = Boolean(navigator.serviceWorker.controller);
   let reloadRequested = false;
 
-  function showBanner() { banner.hidden = false; }
+  const settingsUpdate = document.querySelector('#settingsUpdate');
+  document.querySelector('#dismissUpdate').onclick = () => { banner.hidden = true; };
+  settingsUpdate.onclick = () => button.click();
+  function showBanner() {
+    banner.hidden = false;
+    settingsUpdate.hidden = false;
+  }
   function watchInstallation(worker) {
     worker?.addEventListener('statechange', () => {
       // Without an active worker this is the first installation, not an update.
@@ -33,7 +39,7 @@ function offerUpdates(registration) {
   button.addEventListener('click', () => {
     if (!registration.waiting) { location.reload(); return; }
     reloadRequested = true;
-    button.disabled = true;
+    button.disabled = settingsUpdate.disabled = true;
     registration.waiting.postMessage('activate-release');
   });
 

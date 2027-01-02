@@ -21,7 +21,7 @@ let busy = false;
 function notify(message, persistent = false) {
   clearTimeout(messageTimer);
   byId('error').textContent = message;
-  if (!persistent) messageTimer = setTimeout(() => { byId('error').textContent = ''; }, 4500);
+  if (!persistent) messageTimer = setTimeout(() => { byId('error').textContent = ''; }, 3000);
 }
 
 function report(error) {
@@ -47,21 +47,48 @@ function bytes(value) {
   const format = new Intl.NumberFormat('fr', { maximumFractionDigits: 1 });
   if (value < 1024) return value + ' o';
   if (value < 1048576) return format.format(value / 1024) + ' Ko';
-  return format.format(value / 1048576) + ' Mo';
+  if (value < 1073741824) return format.format(value / 1048576) + ' Mo';
+  return format.format(value / 1073741824) + ' Go';
 }
 
-async function storageInfo() {
+const settings = byId('settings');
+byId('openSettings').onclick = async () => {
   const size = books.reduce((total, book) => total + (book.missing ? 0 : book.size), 0);
-  let label = 'PDF sur cet appareil · ' + bytes(size);
+  byId('pdfSize').textContent = bytes(size);
+  byId('siteSize').textContent = byId('persistence').textContent = 'Indisponible';
+  settings.showModal();
   try {
     const estimate = await navigator.storage?.estimate?.();
-    if (estimate?.quota) label += ' · Site : ' + bytes(estimate.usage) + ' sur ' + bytes(estimate.quota);
-    if (await navigator.storage?.persisted?.()) label += ' · Stockage persistant';
-    else if (books.length) label += ' · Gardez une copie de vos PDF.';
+    if (estimate?.quota && estimate.usage != null) {
+      byId('siteSize').textContent = bytes(estimate.usage) + ' sur ' + bytes(estimate.quota);
+    }
+    const persisted = await navigator.storage?.persisted?.();
+    if (persisted != null) byId('persistence').textContent = persisted ? 'Activé' : 'Non activé';
   } catch (error) {
     console.warn('Estimation indisponible', error.name);
   }
-  byId('storage').textContent = label;
+};
+
+byId('settingsBackup').onclick = () => {
+  settings.close();
+  byId('backup').click();
+};
+
+function positionSettings() {
+  const heading = byId('library').querySelector('section:not([hidden]) > .section-title');
+  (heading ?? byId('welcome')).append(byId('openSettings'));
+}
+
+function importMessage() {
+  const message = 'Livre ajouté sur cet appareil.';
+  if (books.length !== 1) return message;
+  try {
+    if (localStorage.getItem('learn:bookTip')) return message;
+    localStorage.setItem('learn:bookTip', '1');
+    return message + ' Appui long ou clic droit pour voir les options.';
+  } catch {
+    return message;
+  }
 }
 
 function requestPersistence() {
@@ -173,13 +200,13 @@ async function reload() {
   byId('hiddenBooks').hidden = !hidden;
   byId('hiddenBooks').textContent = `Cachés (${hidden})`;
   byId('sorting').hidden = !visible.length;
-  byId('hint').textContent = visible.length ? 'Appui long ou clic droit sur un livre pour voir ses options.' : 'Tous vos livres sont cachés.';
+  byId('allHidden').hidden = !!visible.length;
   renderRail('recent', selectBooks(books, 'lastOpenedAt').filter(book => book.lastOpenedAt));
   renderRail('added', visible.slice(0, 8));
   renderGrid();
   if (!byId('notes').hidden || origin?.tab === 'notes') refreshNotes();
   if (!byId('lookup').hidden) renderSearch();
-  storageInfo();
+  positionSettings();
 }
 
 function refreshNotes() {
@@ -249,7 +276,7 @@ byId('file').onchange = event => {
     } else if (duplicate) {
       notify(book.hidden ? 'Ce livre figure déjà dans les livres cachés.' : 'Ce livre est déjà dans votre bibliothèque.');
     } else {
-      notify('Livre ajouté sur cet appareil.');
+      notify(importMessage());
     }
   });
 };
