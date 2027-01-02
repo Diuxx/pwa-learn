@@ -1,6 +1,11 @@
 # Learn handoff
 
-P5 completes the local MVP. There is no authentication or synchronization.
+P5 completes the local MVP. P6.1 adds optional Google sign-in through Identity.
+The library remains local and shared across accounts in the same browser profile.
+
+- `src/scripts/ui/identity.js` refreshes the in-memory profile on startup, return
+  and reconnection. `src/scripts/services/identity-api.js` uses Identity's cookie
+  session. The redirect alone never establishes a profile. No Drive sync.
 
 - `src/scripts/ui/library.js` controls the home screen, search, import and book actions.
   `src/scripts/ui/notes.js` builds grouped notes, filters and annotation results.

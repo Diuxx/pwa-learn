@@ -2,24 +2,17 @@ const silhouette = document.querySelector('#openSettings svg');
 const localName = document.getElementById('accountName').textContent;
 const localStatus = document.getElementById('accountStatus').textContent;
 
-function accountStatus({ state, lastSync }) {
-  const messages = {
-    syncing: 'Synchronisation en cours…',
-    error: 'Échec de la synchronisation',
-    offline: 'Hors connexion',
-    synced: lastSync ? 'Dernière synchronisation · ' + lastSync : 'Synchronisé',
-  };
-  return messages[state] ?? '';
-}
-
 function renderAvatar(avatar, profile, displayName) {
   if (!profile) {
+    if (!avatar.dataset.state) return;
     delete avatar.dataset.state;
     avatar.replaceChildren(silhouette.cloneNode(true));
     return;
   }
   avatar.dataset.state = profile.state;
-  avatar.textContent = displayName.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  const initials = displayName.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  if (avatar.firstChild?.nodeValue === initials && avatar.querySelector('img')?.src === profile.photo) return;
+  avatar.textContent = initials;
   if (profile.photo) {
     const image = new Image();
     image.alt = '';
@@ -31,9 +24,8 @@ function renderAvatar(avatar, profile, displayName) {
 }
 
 // Profile rendering stays independent of authentication and network access.
-export function showAccount(profile) {
+export function showAccount(profile, status = localStatus) {
   const displayName = profile?.name?.trim() || profile?.email || localName;
-  const status = profile ? accountStatus(profile) : localStatus;
   for (const avatar of document.querySelectorAll('#home .avatar')) {
     renderAvatar(avatar, profile, displayName);
   }
@@ -44,6 +36,4 @@ export function showAccount(profile) {
   document.getElementById('accountStatus').textContent = status;
   const label = ['Compte et paramètres', displayName, profile && status].filter(Boolean).join(' · ');
   document.getElementById('openSettings').setAttribute('aria-label', label);
-  document.getElementById('signIn').hidden = !!profile;
-  document.getElementById('accountActions').hidden = !profile;
 }
