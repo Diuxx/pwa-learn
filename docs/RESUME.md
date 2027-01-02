@@ -1,9 +1,12 @@
 # Learn handoff
 
-P4 adds page annotations. There is no authentication or synchronization.
+P5 completes the local MVP. There is no authentication or synchronization.
 
 - `src/scripts/ui/library.js` controls the home screen, search, import and book actions.
-  The global notes list and filters are planned for P5.
+  `src/scripts/ui/notes.js` builds grouped notes, filters and annotation results.
+- `src/scripts/core/backup.js` validates versioned JSON and plans additive
+  restores. The store applies each plan atomically. Books awaiting their PDF
+  have `missing: true` and reserve their hash until the matching import.
 - `src/scripts/ui/annotations.js` handles the reader sheet, overlay and tab-local
   drafts. `src/scripts/core/annotations.js` validates entry changes. Writes
   check the current entry version inside a read-write transaction.

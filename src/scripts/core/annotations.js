@@ -15,8 +15,8 @@ export function annotationChange(page, entries, action) {
     else entry.kind = 'bookmark';
     return entry;
   }
-  if (previous?.kind === 'bookmark') throw new TypeError('Use the bookmark control');
   if (action.type === 'remove' && previous) return { ...entry, deletedAt: now };
+  if (previous?.kind === 'bookmark') throw new TypeError('Use the bookmark control');
   if (action.type === 'check' && previous?.kind === 'todo') return { ...entry, done: !previous.done };
   if (action.type !== 'save' || !['note', 'todo'].includes(action.kind)) throw new TypeError('Invalid action');
 

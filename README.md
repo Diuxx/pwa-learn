@@ -6,7 +6,7 @@ reader can open local documents offline.
 
 The library keeps imported PDFs, first-page thumbnails and reading progress
 in IndexedDB on this device. Keep your originals. Clearing browser data removes
-the local library, including page notes, reminders and bookmarks. There is no sync.
+the local library, including page notes, reminders and bookmarks. Use **Notes → Sauvegarde** to export a local JSON backup. Keep PDFs separately. There is no sync.
 
 ## Quick start
 

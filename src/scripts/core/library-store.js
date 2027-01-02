@@ -1,3 +1,4 @@
+import { planRestore } from './backup.js';
 import { annotationChange } from './annotations.js';
 
 const VERSION = 2;
@@ -60,9 +61,37 @@ async function transaction(names, mode, run) {
   });
 }
 
-export async function listBooks() {
-  const rows = await transaction(['books'], 'readonly', ({ books }) => books.getAll());
-  return rows.filter(book => !book.deletedAt);
+function snapshot(stores) {
+  const books = stores.books.getAll();
+  const entries = stores.entries.getAll();
+  return { books, entries };
+}
+
+export async function libraryData() {
+  let requests;
+  await transaction(['books', 'entries'], 'readonly', stores => { requests = snapshot(stores); });
+  return {
+    books: requests.books.result.filter(book => !book.deletedAt),
+    entries: requests.entries.result.filter(row => !row.deletedAt),
+  };
+}
+
+export async function restoreBackup(backup) {
+  let plan;
+  await transaction(['books', 'entries'], 'readwrite', (stores, abort) => {
+    const { books, entries } = snapshot(stores);
+    // IndexedDB processes requests in order. Plan and write in the same transaction.
+    entries.onsuccess = () => {
+      try {
+        plan = planRestore({ books: books.result, entries: entries.result }, backup);
+        for (const book of plan.books) stores.books.put(book);
+        for (const entry of plan.entries) stores.entries.add(entry);
+      } catch (error) {
+        abort(error);
+      }
+    };
+  });
+  return plan;
 }
 
 export function findByHash(hash) {
@@ -75,6 +104,22 @@ export function readFile(id) {
 
 export function readCover(id) {
   return transaction(['covers'], 'readonly', ({ covers }) => covers.get(id));
+}
+
+export function attachPdf(book, file, cover) {
+  return transaction(['books', 'files', 'covers'], 'readwrite', (stores, abort) => {
+    const request = stores.books.get(book.id);
+    request.onsuccess = () => {
+      const current = request.result;
+      if (!current?.missing || current.deletedAt || current.hash !== book.hash) {
+        return abort(new DOMException('Library changed', 'InvalidStateError'));
+      }
+      delete current.missing;
+      stores.books.put(current);
+      stores.files.add(file, current.id);
+      stores.covers.add(cover, current.id);
+    };
+  });
 }
 
 export function addBook(book, file, cover) {

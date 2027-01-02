@@ -33,7 +33,7 @@ shows PDF size and the browser's estimate of site usage when available.
 The browser may decline persistent storage. Keep the originals separately.
 
 Tap a cover to resume reading. Close with the top-left arrow or Escape.
-Use the magnifier to search titles and the sort menu to reorder **Mes livres**.
+Use the magnifier to search titles, notes and reminders and the sort menu to reorder **Mes livres**.
 Long-press a cover, right-click or use Shift+F10 to hide or delete a book.
 **Cachés** restores hidden books. Confirming deletion removes the local PDF
 and cover and resets reading history on reimport. The original is unchanged.
@@ -82,6 +82,29 @@ Check a reminder to mark it done. The first unfinished reminder appears over
 the document and opens the same panel. Hide the controls to read beneath it.
 Annotations are local and do not modify the PDF. Deleting a book also removes
 its annotations from view. Reimporting the PDF starts a new record.
+
+## Global notes and local backups
+
+**Notes** groups annotations by book. Collapse a book by tapping its heading,
+filter by type, tap a row to read its page or use the three dots to edit or
+remove it. A checkbox toggles a reminder. Hidden books stay out of notes and
+search until restored with **Cachés**.
+
+Choose **Notes → Sauvegarde → Exporter en JSON**. Keep the unencrypted file
+private. It includes metadata for active books (including hidden ones),
+reading progress and saved annotations. PDFs, covers, deleted records and
+tab drafts are excluded. Keep the original PDFs separately.
+
+Choose **Importer un JSON**, review the counts and confirm. Existing local
+edits and deletions take priority. Missing entries are added once. A matching
+local PDF keeps its title and visibility, and receives saved progress only
+if unread. For missing PDFs, use **+** with each original file. Learn checks
+the SHA-256 hash, size and page count. Renaming is fine. A modified PDF has
+a different hash and is treated as a different book.
+
+Test restoration in a fresh browser profile, keeping your source data intact.
+Import a PDF before JSON and another afterwards. Repeat the import, reopen
+offline and verify page numbers, checkboxes and bookmarks.
 
 ## Offline check
 

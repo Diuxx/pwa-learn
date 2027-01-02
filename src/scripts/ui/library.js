@@ -1,6 +1,8 @@
+import { filterNotes, renderNotes, renderEntryResults } from './notes.js';
+import { createBackup, parseBackup } from '../core/backup.js';
 import { forgetDrafts } from './annotations.js';
 import { selectBooks, storageMessage } from '../core/library.js';
-import { deleteBook, listBooks, readCover, readFile, setHidden } from '../core/library-store.js';
+import { changeEntry, deleteBook, libraryData, restoreBackup, readCover, readFile, setHidden } from '../core/library-store.js';
 import { importPdf } from '../services/import-pdf.js';
 import { openBook } from './reader.js';
 
@@ -12,6 +14,7 @@ const search = byId('search');
 const tabs = home.querySelector('.tabs');
 const covers = new Map();
 let books = [];
+let entries = [];
 let messageTimer;
 let busy = false;
 
@@ -48,7 +51,7 @@ function bytes(value) {
 }
 
 async function storageInfo() {
-  const size = books.reduce((total, book) => total + book.size, 0);
+  const size = books.reduce((total, book) => total + (book.missing ? 0 : book.size), 0);
   let label = 'PDF sur cet appareil · ' + bytes(size);
   try {
     const estimate = await navigator.storage?.estimate?.();
@@ -72,19 +75,25 @@ function coverUrl(id) {
   return covers.get(id);
 }
 
+function cover(book) {
+  const image = new Image();
+  image.alt = '';
+  image.loading = 'lazy';
+  image.src = './assets/brand/learn.svg';
+  if (book.missing) return image;
+  coverUrl(book.id).then(url => {
+    if (url && image.isConnected) image.src = url;
+  }).catch(report);
+  return image;
+}
+
 function card(book, recent = false) {
   const button = document.createElement('button');
   button.className = 'book';
   button.dataset.id = book.id;
   button.title = 'Appui long ou clic droit pour voir les options';
   button.setAttribute('aria-keyshortcuts', 'Shift+F10');
-  const image = new Image();
-  image.alt = '';
-  image.loading = 'lazy';
-  image.src = './assets/brand/learn.svg';
-  coverUrl(book.id).then(url => {
-    if (url && image.isConnected) image.src = url;
-  }).catch(report);
+  const image = cover(book);
   const caption = document.createElement('span');
   const title = document.createElement('strong');
   title.textContent = book.title;
@@ -92,6 +101,7 @@ function card(book, recent = false) {
   meta.textContent = book.lastOpenedAt
     ? `${recent ? 'Page ' : ''}${book.lastPageId} sur ${book.pageCount}`
     : 'Pas commencé';
+  if (book.missing) meta.textContent = 'PDF à ajouter';
   caption.append(title, meta);
   if (recent) {
     const progress = document.createElement('progress');
@@ -142,13 +152,15 @@ function renderGrid() {
 
 function renderSearch() {
   const items = selectBooks(books, 'title', search.value);
+  const hasEntries = renderEntryResults(books, entries, search.value, read);
+  byId('matches').hidden = !items.length && hasEntries;
   byId('matches').textContent = items.length || !search.value
     ? `Livres (${items.length})` : `Aucun résultat pour “${search.value}”`;
   byId('lookup').querySelector('.grid').replaceChildren(...items.map(book => card(book)));
 }
 
 async function reload() {
-  books = await listBooks();
+  ({ books, entries } = await libraryData());
   for (const [id, url] of covers) {
     if (books.some(book => book.id === id)) continue;
     covers.delete(id);
@@ -165,11 +177,21 @@ async function reload() {
   renderRail('recent', selectBooks(books, 'lastOpenedAt').filter(book => book.lastOpenedAt));
   renderRail('added', visible.slice(0, 8));
   renderGrid();
+  if (!byId('notes').hidden || origin?.tab === 'notes') refreshNotes();
   if (!byId('lookup').hidden) renderSearch();
   storageInfo();
 }
 
+function refreshNotes() {
+  renderNotes(books, entries, {
+    cover, read, edit: editEntry,
+    check: entry => change(() => changeEntry(entry, { ...entry, type: 'check' })),
+  });
+}
+filterNotes(refreshNotes);
+
 function showTab(id) {
+  if (id === 'notes') refreshNotes();
   byId('library').hidden = id !== 'library';
   byId('notes').hidden = id !== 'notes';
   for (const button of tabs.querySelectorAll('[aria-current]')) button.removeAttribute('aria-current');
@@ -218,10 +240,13 @@ byId('file').onchange = event => {
   requestPersistence();
   run(async () => {
     notify('Import en cours…', true);
-    const { book, duplicate } = await importPdf(file);
+    const { book, duplicate, attached } = await importPdf(file);
+    if (attached) covers.delete(book.id);
     showTab('library');
     await reload();
-    if (duplicate) {
+    if (attached) {
+      notify('PDF rattaché à sa progression et à ses annotations.');
+    } else if (duplicate) {
       notify(book.hidden ? 'Ce livre figure déjà dans les livres cachés.' : 'Ce livre est déjà dans votre bibliothèque.');
     } else {
       notify('Livre ajouté sur cet appareil.');
@@ -229,19 +254,28 @@ byId('file').onchange = event => {
   });
 };
 
-function read(book) {
+function read(book, entry) {
+  if (book.missing) {
+    notify('Ajoutez le PDF d’origine avec le bouton + pour lire cette page.');
+    return;
+  }
   run(async () => {
     const file = await readFile(book.id);
     if (!file) throw new DOMException('Missing file', 'NotFoundError');
     const top = scrollY;
     const fromSearch = !byId('lookup').hidden;
     notify('');
-    await openBook(book, file, async message => {
+    const target = entry ? { ...book, lastPageId: entry.pageId } : book;
+    await openBook(target, file, async message => {
       if (message) notify(message);
       try {
         await reload();
         if (fromSearch && byId('lookup').hidden) return;
         scrollTo(0, top);
+        if (entry) {
+          byId(fromSearch ? 'entryResults' : 'groups').querySelector(`[data-entry="${entry.id}"]`)?.focus({ preventScroll: true });
+          return;
+        }
         const button = byId(fromSearch ? 'lookup' : 'all').querySelector(`.grid [data-id="${book.id}"]`);
         button?.focus({ preventScroll: true });
       } catch (error) {
@@ -252,6 +286,7 @@ function read(book) {
 }
 
 function panel(title, details) {
+  dialog.querySelector('form button').textContent = 'Annuler';
   byId('bookName').textContent = title;
   byId('details').textContent = details;
   byId('actions').replaceChildren();
@@ -263,6 +298,7 @@ function action(label, handler, danger = false) {
   button.classList.toggle('danger', danger);
   button.onclick = handler;
   byId('actions').append(button);
+  return button;
 }
 
 function change(operation) {
@@ -271,6 +307,32 @@ function change(operation) {
     await operation();
     await reload();
   });
+}
+
+function editEntry(book, entry) {
+  const title = book.title + ' · Page ' + entry.pageId;
+  panel(title, entry.kind === 'bookmark' ? 'Marque-page' : 'Modifier le texte');
+  if (entry.kind !== 'bookmark') {
+    const field = document.createElement('textarea');
+    field.setAttribute('aria-label', 'Modifier le texte');
+    field.rows = 4;
+    field.maxLength = 2000;
+    field.value = entry.text;
+    byId('actions').append(field);
+    const save = action('Enregistrer', () => change(() => changeEntry(entry, {
+      ...entry, text: field.value, type: 'save',
+    })));
+    save.className = 'primary';
+    field.oninput = () => { save.disabled = !field.value.trim(); };
+  }
+  action('Supprimer', () => {
+    panel('Supprimer cette annotation ?', title);
+    action('Confirmer la suppression', () => change(() => changeEntry(entry, {
+      ...entry, type: 'remove',
+    })), true);
+    dialog.querySelector('form button').focus();
+  }, true);
+  dialog.showModal();
 }
 
 function options(book) {
@@ -349,4 +411,61 @@ try {
   sort.value = localStorage.getItem('learn:sort') || 'title';
   if (!sort.value) sort.value = 'title';
 } catch { notify('Préférences indisponibles.'); }
+byId('backup').onclick = () => {
+  panel('Sauvegarde', 'Le JSON contient les titres, la progression et les annotations, y compris les livres cachés. Conservez vos PDF séparément.');
+  action('Exporter en JSON', () => {
+    dialog.close();
+    run(async () => {
+      const data = createBackup(await libraryData());
+      const file = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = 'Learn-' + new Date().toISOString().slice(0, 10) + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    });
+  });
+  action('Importer un JSON', () => {
+    dialog.close();
+    byId('backupFile').click();
+  });
+  dialog.showModal();
+};
+
+byId('backupFile').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  run(async () => {
+    const backup = parseBackup(await file.text());
+    const booksLabel = quantity(backup.books.length, 'livre');
+    const entriesLabel = quantity(backup.entries.length, 'annotation');
+    panel('Restaurer la sauvegarde ?', `${booksLabel} et ${entriesLabel}. En cas de conflit, la version locale sera conservée. Ajoutez ensuite les PDF manquants avec le bouton +.`);
+    action('Restaurer', () => confirmRestore(backup)).className = 'primary';
+    dialog.showModal();
+  });
+};
+
+function quantity(count, label) {
+  return count + ' ' + label + (count > 1 ? 's' : '');
+}
+
+function confirmRestore(backup) {
+  dialog.close();
+  requestPersistence();
+  run(async () => {
+    const result = await restoreBackup(backup);
+    await reload();
+    const missing = books.filter(book => book.missing).length;
+    const summary = [
+      'Nouvelles annotations : ' + result.entries.length,
+      'PDF à ajouter : ' + missing,
+      'Conflits ignorés : ' + result.conflicts,
+    ];
+    panel('Restauration terminée', summary.join(' · '));
+    dialog.querySelector('form button').textContent = 'Fermer';
+    dialog.showModal();
+  });
+}
+
 run(reload);
