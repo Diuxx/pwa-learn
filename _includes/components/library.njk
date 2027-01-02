@@ -35,16 +35,31 @@
     <small id="storage"></small>
   </div>
   <section id="notes" hidden>
-    <h2>Mes notes</h2>
-    <p>Ouvrez un livre, puis touchez l’icône de notes en bas à droite pour lire ou annoter la page.</p>
+    <div class="section-title">
+      <h2>Mes notes</h2>
+      <button id="backup" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Sauvegarde
+      </button>
+    </div>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden>
+    <div id="filters" role="group" aria-label="Filtrer les annotations">
+      <button data-filter="all" aria-pressed="true">Tout</button>
+      <button data-filter="note" aria-pressed="false">Notes</button>
+      <button data-filter="todo" aria-pressed="false">Pense-bêtes</button>
+      <button data-filter="bookmark" aria-pressed="false">Marque-pages</button>
+    </div>
+    <p id="missing" hidden></p>
+    <div id="groups"></div>
   </section>
   <section id="lookup" hidden>
     <div class="search-bar">
       <button id="back" aria-label="Retour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <input type="search" id="search" aria-label="Rechercher un livre" placeholder="Rechercher un livre…">
+      <input type="search" id="search" aria-label="Rechercher dans les livres et les annotations" placeholder="Livre, note, pense-bête…">
     </div>
     <h2 id="matches" aria-live="polite"></h2>
     <div class="grid"></div>
+    <div id="entryResults"></div>
   </section>
   <nav class="tabs" aria-label="Navigation principale">
     <button id="booksTab" aria-current="page"><img src="./assets/brand/learn.svg" alt="" width="28" height="28">Livres</button>

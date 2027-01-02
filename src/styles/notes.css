@@ -1,0 +1,29 @@
+#home #backup { font-size: 14px; }
+#filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 18px; }
+#home #filters button { flex: none; font-size: 13px; padding: 0 9px; background: #edf0ed; }
+#home #filters [aria-pressed=true] { color: white; background: var(--green); }
+#groups details { background: white; border: 1px solid var(--line); border-radius: 20px; margin-bottom: 14px; }
+#groups summary { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; }
+#groups summary::-webkit-details-marker { display: none; }
+#groups summary::after { content: ''; width: 9px; height: 9px; flex: none; margin: 0 6px 4px auto; border: solid var(--green); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#groups details[open] summary::after { transform: rotate(225deg); margin-top: 8px; }
+#groups summary img { width: 40px; height: 55px; object-fit: contain; border-radius: 5px; border: 1px solid var(--line); }
+#groups summary strong { font-size: 16px; }
+#groups summary small { display: block; color: #656b6b; margin-top: 3px; }
+#missing { background: #fff2d8; color: #845216; border-radius: 14px; padding: 12px; }
+.note-row { display: flex; align-items: center; border-top: 1px solid var(--line); padding: 4px 6px; }
+#home .open-entry { flex: 1; align-items: stretch; flex-direction: column; padding: 8px 10px; text-align: left; gap: 4px; color: #17191c; font-weight: 400; }
+.open-entry small { color: var(--green); font-weight: 600; }
+.open-entry span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.note-row.todo small, .note-row.bookmark span { color: #845216; }
+.note-row .done { text-decoration: line-through; color: #656b6b; }
+.note-row label, #home .note-row button { min-width: 44px; min-height: 44px; }
+.note-row label { display: grid; place-items: center; cursor: pointer; }
+.note-row input { width: 20px; height: 20px; accent-color: var(--green); }
+#home #entryResults h2 { margin: 24px 0 10px; }
+#home #actions textarea { width: 100%; font: 16px/1.45 Inter, system-ui, sans-serif; padding: 12px; border-radius: 12px; border: 1px solid #858f88; }
+#home #actions .primary { background: var(--green); color: white; justify-content: center; }
+@media (max-width: 360px) {
+  #filters { gap: 4px; }
+  #home #filters button { font-size: 12px; padding-inline: 5px; min-width: 44px; }
+}

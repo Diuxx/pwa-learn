@@ -1,6 +1,6 @@
 const titles = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
 
-function normalize(text) {
+export function normalize(text) {
   return text.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 }
 
@@ -20,6 +20,8 @@ export async function fingerprint(data) {
 
 export function storageMessage(error) {
   switch (error.name) {
+    case 'DataError': return 'Sauvegarde Learn invalide ou incompatible. Aucune modification effectuée.';
+    case 'InvalidStateError': return 'Les données locales ont changé. Actualisez la page avant de réessayer.';
     case 'PasswordException': return 'Ce PDF est protégé par un mot de passe. Choisissez une copie non protégée.';
     case 'InvalidPDFException': return 'Ce fichier n’est pas un PDF valide.';
     case 'QuotaExceededError': return 'Espace insuffisant. Libérez de la place sur votre appareil puis réessayez.';
