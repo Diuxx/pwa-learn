@@ -1,3 +1,4 @@
+import { showAccount } from './account.js';
 import { filterNotes, renderNotes, renderEntryResults } from './notes.js';
 import { createBackup, parseBackup } from '../core/backup.js';
 import { forgetDrafts } from './annotations.js';
@@ -57,6 +58,7 @@ byId('openSettings').onclick = async () => {
   byId('pdfSize').textContent = bytes(size);
   byId('siteSize').textContent = byId('persistence').textContent = 'Indisponible';
   settings.showModal();
+  settings.scrollTop = 0;
   try {
     const estimate = await navigator.storage?.estimate?.();
     if (estimate?.quota && estimate.usage != null) {
@@ -73,11 +75,6 @@ byId('settingsBackup').onclick = () => {
   settings.close();
   byId('backup').click();
 };
-
-function positionSettings() {
-  const heading = byId('library').querySelector('section:not([hidden]) > .section-title');
-  (heading ?? byId('welcome')).append(byId('openSettings'));
-}
 
 function importMessage() {
   const message = 'Livre ajouté sur cet appareil.';
@@ -206,7 +203,6 @@ async function reload() {
   renderGrid();
   if (!byId('notes').hidden || origin?.tab === 'notes') refreshNotes();
   if (!byId('lookup').hidden) renderSearch();
-  positionSettings();
 }
 
 function refreshNotes() {
@@ -495,4 +491,5 @@ function confirmRestore(backup) {
   });
 }
 
+showAccount(null);
 run(reload);

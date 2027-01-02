@@ -28,10 +28,10 @@ for a normal build. Keep personal PDFs and backups outside the checkout.
 
 Choose **+** or **Importer un PDF**. Learn saves a local copy with a first-page
 thumbnail and detects duplicates by content even after a rename. Invalid files,
-password-protected PDFs and storage failures show a message. Open the settings
-gear beside the first visible library heading for PDF size, estimated site
-usage, persistence, offline status, backups and gesture help. On an empty
-library the gear is in the upper right. Dismissed update announcements
+password-protected PDFs and storage failures show a message. Tap the profile
+icon at the left of the bottom bar in **Livres** or **Notes** for PDF size,
+estimated site usage, persistence, offline status, backups and gesture help.
+Learn works in local mode. Google sign-in is not enabled yet. Dismissed update announcements
 remain actionable in settings until you reload.
 The browser may decline persistent storage. Keep the originals separately.
 
@@ -114,7 +114,7 @@ offline and verify page numbers, checkboxes and bookmarks.
 The dev server skips worker registration. Serve the production output over
 localhost or HTTPS. For example, with Python installed, run
 `python -m http.server 8082 --bind 127.0.0.1 --directory dist` after building.
-Open [127.0.0.1:8082](http://127.0.0.1:8082), check **Disponible hors connexion** in **Paramètres**,
+Open [127.0.0.1:8082](http://127.0.0.1:8082), check **Disponible hors connexion** in **Compte et paramètres**,
 import a PDF, turn a page and close the browser completely. Disable networking,
 reopen the same URL in the same profile and check the thumbnail and saved page
 without selecting the file again.

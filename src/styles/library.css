@@ -98,7 +98,9 @@ body.nz-base { background: #fafaf8; color: #17191c; color-scheme: light; }
 #home #back { width: 44px; }
 #home #matches { margin: 24px 0 16px; }
 @media (max-width: 355px) {
-  #home .tabs button { font-size: 14px; gap: 3px; }
+  .tabs { gap: 2px; padding-inline: 3px; }
+  #home .tabs button { font-size: 13px; gap: 3px; }
+  #home #find { flex-basis: 44px; margin-right: 6px; }
   .grid { gap: 16px 8px; }
 }
 @media (min-width: 650px) {
@@ -108,11 +110,50 @@ body.nz-base { background: #fafaf8; color: #17191c; color-scheme: light; }
   .grid, .rail { gap: 24px 18px; }
 }
 
-#welcome { position: relative; }
-#welcome #openSettings { position: absolute; top: 0; right: 0; }
-#home #openSettings { width: 44px; color: #536a62; }
-#openSettings svg { stroke-width: 1.7; }
-#home #openSettings:hover { background: #eaf3ea; }
+#home #openSettings { flex: 0 0 44px; }
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--green);
+  background: #eaf3ea;
+  font-weight: 600;
+}
+.avatar img { position: absolute; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.avatar[data-state="syncing"]::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #d5e5dc;
+  border-top-color: var(--green);
+  border-radius: 50%;
+}
+.avatar[data-state="error"]::after, .avatar[data-state="offline"]::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  background: #db8326;
+  border-radius: 50%;
+}
+.avatar[data-state="offline"]::after { background: #858f88; }
+.account { padding: 14px; border-radius: 16px; background: #eef5ef; }
+.identity { display: flex; align-items: center; gap: 12px; }
+.identity .avatar { width: 46px; height: 46px; background: white; }
+.identity strong { color: var(--green); font-size: 16px; }
+.identity div span { display: block; color: #43584e; font-size: 13px; }
+#settings .account button { opacity: 1; background: white; font-size: 14px; color: #536a62; margin-top: 12px; }
+#settings #signIn { width: 100%; flex-wrap: wrap; padding: 8px; }
+#signIn small { background: #f2f3f0; border-radius: 8px; padding: 3px 6px; }
+#accountActions { display: flex; gap: 6px; flex-wrap: wrap; }
+#accountActions button { flex: 1; }
 #settings {
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: 0 16px 16px;
@@ -121,7 +162,7 @@ body.nz-base { background: #fafaf8; color: #17191c; color-scheme: light; }
   overscroll-behavior: contain;
 }
 #settings::backdrop { background: #081b1659; }
-#settings .section-title { position: sticky; top: 0; padding: 12px 0 4px; background: white; }
+#settings .section-title { position: sticky; top: 0; z-index: 1; padding: 12px 0 4px; background: white; }
 #settings form button { background: #f2f3f0; width: 44px; }
 #settings h3 { font: 600 14px/1.4 Inter, system-ui, sans-serif; color: var(--green); margin: 14px 0 8px; }
 #settings dl, .settings-group { margin: 0; padding: 0 12px; border-radius: 14px; background: #f5f6f3; font-size: 14px; }
@@ -157,10 +198,8 @@ body.nz-base { background: #fafaf8; color: #17191c; color-scheme: light; }
 #updateBanner span { flex: 1; }
 #home #updateReload { padding-inline: 10px; }
 #dismissUpdate { width: 44px; }
-@media (max-width: 355px) {
-  #home :is(#recent, #added) h2 { font-size: 16px; }
-  #library .section-title { gap: 0; }
-}
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes account-spin { to { transform: rotate(1turn); } }
+  .avatar[data-state="syncing"]::after { animation: account-spin 1s linear infinite; }
   #settings[open] { animation: rise .16s ease-out; }
 }

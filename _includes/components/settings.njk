@@ -1,10 +1,25 @@
 <dialog id="settings" aria-labelledby="settingsTitle">
   <form method="dialog" class="section-title">
-    <h2 id="settingsTitle">Paramètres</h2>
+    <h2 id="settingsTitle">Compte et paramètres</h2>
     <button aria-label="Fermer les paramètres" autofocus>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>
   </form>
+  <section class="account" aria-labelledby="accountName">
+    <div class="identity">
+      {% include "components/avatar.njk" %}
+      <div>
+        <strong id="accountName">Mode local</strong>
+        <span id="accountEmail" hidden></span>
+        <span id="accountStatus" role="status">Vos livres et vos notes restent sur cet appareil.</span>
+      </div>
+    </div>
+    <button id="signIn" disabled>Se connecter avec Google <small>Bientôt</small></button>
+    <div id="accountActions" hidden>
+      <button disabled>Synchroniser</button>
+      <button disabled>Déconnexion</button>
+    </div>
+  </section>
   <h3>Stockage</h3>
   <dl>
     <div><dt>PDF sur cet appareil</dt><dd id="pdfSize"></dd></div>
